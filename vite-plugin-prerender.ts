@@ -216,28 +216,50 @@ function parseBlogPosts(src: string): { slug: string; title: string; description
   return posts;
 }
 
+// Replace the first match and strip any duplicates, so each prerendered
+// page ends up with exactly one title / description / OG / Twitter tag
+// even if the shell template ever gains extras.
+function replaceOnce(html: string, re: RegExp, replacement: string): string {
+  let seen = false;
+  return html.replace(re, () => {
+    if (seen) return "";
+    seen = true;
+    return replacement;
+  });
+}
+
 function renderRoute(shell: string, route: SeoRoute): string {
   const canonical = route.path === "/" ? `${SITE}/` : `${SITE}${route.path}`;
   let html = shell;
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(route.title)}</title>`);
-  html = html.replace(
-    /<meta name="description" content="[^"]*" \/>/,
+  // The shell template carries the homepage canonical; strip every
+  // existing canonical and og:url before injecting this route's own,
+  // otherwise pages serve two conflicting canonical tags.
+  html = html.replace(/<link\s+rel="canonical"[^>]*>\s*/gi, "");
+  html = html.replace(/<meta\s+property="og:url"[^>]*>\s*/gi, "");
+  html = replaceOnce(html, /<title>[^<]*<\/title>/gi, `<title>${esc(route.title)}</title>`);
+  html = replaceOnce(
+    html,
+    /<meta name="description" content="[^"]*" \/>/gi,
     `<meta name="description" content="${esc(route.description)}" />`
   );
-  html = html.replace(
-    /<meta property="og:title" content="[^"]*" \/>/,
+  html = replaceOnce(
+    html,
+    /<meta property="og:title" content="[^"]*" \/>/gi,
     `<meta property="og:title" content="${esc(route.title)}" />`
   );
-  html = html.replace(
-    /<meta property="og:description" content="[^"]*" \/>/,
+  html = replaceOnce(
+    html,
+    /<meta property="og:description" content="[^"]*" \/>/gi,
     `<meta property="og:description" content="${esc(route.description)}" />`
   );
-  html = html.replace(
-    /<meta name="twitter:title" content="[^"]*" \/>/,
+  html = replaceOnce(
+    html,
+    /<meta name="twitter:title" content="[^"]*" \/>/gi,
     `<meta name="twitter:title" content="${esc(route.title)}" />`
   );
-  html = html.replace(
-    /<meta name="twitter:description" content="[^"]*" \/>/,
+  html = replaceOnce(
+    html,
+    /<meta name="twitter:description" content="[^"]*" \/>/gi,
     `<meta name="twitter:description" content="${esc(route.description)}" />`
   );
 
