@@ -1,100 +1,141 @@
-import React, { useState } from "react";
-import { Layout } from "@/components/Layout";
-import { useSeo } from "@/lib/seo";
-import { POSTS, getAllCategories } from "@/lib/blog";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import React from "react";
 import { Link } from "wouter";
-import { ArrowRight, Calculator } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import { useSeo } from "@/lib/seo";
+import { POSTS } from "@/lib/blog";
+import {
+  getRefresh,
+  BLOG_INDEX_FAQS,
+  CLUSTER_ORDER,
+  normalizeCategory,
+} from "@/lib/blog-refresh";
+
+function formatDate(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 export default function Blog() {
   useSeo({
-    title: "Freelance Tax Insights | Blog",
-    description: "Guides, tips, and insights on managing freelance taxes, deductions, and platform fees."
+    title: "Freelancer Tax Guides 2026 — Quarterly Taxes, Deductions and 1099s",
+    description:
+      "12 freelancer tax guides for 2026: 15.3% self-employment tax, quarterly due dates, deductions, 1099-NEC and 1099-K thresholds, and platform fees.",
+    path: "/blog",
   });
 
-  const categories = getAllCategories();
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  // Refreshed metadata wins over the original post record; publishedAt
+  // always comes from POSTS.
+  const merged = POSTS.map((post) => {
+    const refresh = getRefresh(post.slug);
+    return {
+      slug: post.slug,
+      title: refresh?.title ?? post.title,
+      description: refresh?.description ?? post.description,
+      category: normalizeCategory(refresh?.category ?? post.category),
+      readTime: refresh?.readTime ?? post.readTime,
+      publishedAt: post.publishedAt,
+      updatedAt: refresh?.updatedAt,
+    };
+  });
 
-  const filteredPosts = activeCategory 
-    ? POSTS.filter(p => p.category === activeCategory)
-    : POSTS;
+  // Any category not in CLUSTER_ORDER is appended in POSTS order, so no
+  // post can silently disappear from the index.
+  const categories = [
+    ...CLUSTER_ORDER.filter((cat) => merged.some((p) => p.category === cat)),
+    ...merged
+      .map((p) => p.category)
+      .filter((cat, i, all) => all.indexOf(cat) === i && !CLUSTER_ORDER.includes(cat)),
+  ];
 
   return (
-    <Layout 
-      title="Freelance Tax Insights" 
-      description="Guides, tips, and strategies for managing your self-employment taxes and keeping more of what you earn."
-    >
-      {/* Category Filters */}
-      <div className="flex flex-wrap gap-2 mb-10 not-prose">
-        <Badge 
-          variant={activeCategory === null ? "default" : "secondary"}
-          className="cursor-pointer hover:bg-primary/80 transition-colors text-sm py-1 px-3"
-          onClick={() => setActiveCategory(null)}
-        >
-          All
-        </Badge>
-        {categories.map(cat => (
-          <Badge 
-            key={cat}
-            variant={activeCategory === cat ? "default" : "secondary"}
-            className="cursor-pointer hover:bg-primary/80 transition-colors text-sm py-1 px-3"
-            onClick={() => setActiveCategory(cat)}
-          >
-            {cat}
-          </Badge>
-        ))}
-      </div>
+    <main className="flex-1 container mx-auto px-4 py-8 md:py-12 max-w-4xl">
+      <header className="border-b border-border pb-8 mb-10">
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
+          Freelancer Tax Guides 2026
+        </h1>
+        <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
+          Plain-English guides to US freelancer taxes: quarterly estimated
+          payments and safe harbors, the 15.3% self-employment tax,
+          deductions, and 1099 reporting.
+        </p>
+        <p className="mt-4 text-sm text-muted-foreground">
+          By Abu Sufyan · Figures checked against IRS and platform sources;
+          each guide shows its own updated date.
+        </p>
+      </header>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 not-prose mb-16">
-        {filteredPosts.map(post => (
-          <Link key={post.slug} href={`/blog/${post.slug}`}>
-            <Card className="h-full flex flex-col hover:-translate-y-1 hover:shadow-md transition-all duration-300 border-border/60 bg-card cursor-pointer group overflow-hidden">
-              <CardHeader className="pb-4">
-                <div className="mb-2">
-                  <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">{post.category}</Badge>
-                </div>
-                <CardTitle className="text-xl leading-tight group-hover:text-primary transition-colors">
-                  {post.title}
-                </CardTitle>
-                <CardDescription className="line-clamp-2 mt-2">
-                  {post.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1">
-              </CardContent>
-              <CardFooter className="pt-0 flex items-center justify-between text-xs text-muted-foreground border-t border-border/30 px-6 py-4 mt-auto">
-                <div className="flex items-center gap-3">
-                  <span>{new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                  <span className="w-1 h-1 rounded-full bg-border"></span>
-                  <span>{post.readTime} min read</span>
-                </div>
-                <ArrowRight className="h-4 w-4 text-primary opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
-              </CardFooter>
-            </Card>
-          </Link>
-        ))}
-      </div>
-
-      {/* Bottom CTA */}
-      <Card className="bg-primary/5 border-primary/20 not-prose text-center p-8 sm:p-12 mt-16">
-        <CardContent className="space-y-4 p-0">
-          <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4">
-            <Calculator className="h-6 w-6" />
+      {categories.map((category) => (
+        <section key={category} className="mb-12">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+            {category}
+          </h2>
+          <div>
+            {merged
+              .filter((post) => post.category === category)
+              .map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="group flex items-start justify-between gap-6 border-t border-border py-5 transition-colors hover:border-primary"
+                >
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+                      {post.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground leading-relaxed line-clamp-2">
+                      {post.description}
+                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+                      {post.category} ·{" "}
+                      {post.updatedAt
+                        ? `Updated ${formatDate(post.updatedAt)}`
+                        : formatDate(post.publishedAt)}{" "}
+                      · {post.readTime} min read
+                    </p>
+                  </div>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+                </Link>
+              ))}
           </div>
-          <h3 className="text-2xl font-bold">Skip the reading — calculate your take-home now.</h3>
-          <p className="text-muted-foreground max-w-lg mx-auto mb-6">
-            Find out exactly how much you'll owe in self-employment and income taxes on your next project.
-          </p>
-          <Link href="/">
-            <Button size="lg" className="px-8 shadow-sm">
-              Open Calculator
-            </Button>
-          </Link>
-        </CardContent>
-      </Card>
-    </Layout>
+        </section>
+      ))}
+
+      <section className="border-t border-border pt-10">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground mb-6">
+          Frequently asked questions
+        </h2>
+        <div>
+          {BLOG_INDEX_FAQS.map((faq) => (
+            <details key={faq.q} className="group border-t border-border py-4">
+              <summary className="cursor-pointer list-none font-medium text-foreground transition-colors hover:text-primary">
+                {faq.q}
+              </summary>
+              <p className="mt-3 text-muted-foreground leading-relaxed">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-12 border-t border-border pt-8">
+        <Link
+          href="/tools/1099-tax-calculator"
+          className="group flex items-center justify-between gap-6 border border-border px-5 py-4 transition-colors hover:border-primary"
+        >
+          <span className="text-foreground">
+            <span className="font-medium transition-colors group-hover:text-primary">
+              1099 tax calculator
+            </span>
+            <span className="block text-sm text-muted-foreground mt-1">
+              Estimate self-employment tax, income tax and quarterly payments
+              on your own profit figure.
+            </span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+        </Link>
+      </section>
+    </main>
   );
 }

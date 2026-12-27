@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { REFRESH } from "./src/lib/blog-refresh";
 
 interface SitemapRoute {
   path: string;
@@ -78,11 +79,11 @@ function buildRssXml(siteUrl: string, posts: { slug: string; publishedAt: string
   
   const items = posts.map(p => `
     <item>
-      <title><![CDATA[${p.title}]]></title>
+      <title><![CDATA[${REFRESH[p.slug]?.title ?? p.title}]]></title>
       <link>${trimmed}/blog/${p.slug}</link>
       <guid>${trimmed}/blog/${p.slug}</guid>
       <pubDate>${new Date(p.publishedAt).toUTCString()}</pubDate>
-      <description><![CDATA[${p.description}]]></description>
+      <description><![CDATA[${REFRESH[p.slug]?.description ?? p.description}]]></description>
     </item>`).join("");
 
   return `<?xml version="1.0" encoding="UTF-8" ?>
@@ -102,7 +103,7 @@ function generate(opts: SitemapOptions): { count: number; xml: string; robots: s
   const posts = parseBlogPosts(opts.blogSourcePath);
   const blogRoutes: SitemapRoute[] = posts.map((p) => ({
     path: `/blog/${p.slug}`,
-    lastmod: p.publishedAt,
+    lastmod: REFRESH[p.slug]?.updatedAt ?? p.publishedAt,
     changefreq: "monthly",
     priority: "0.6",
   }));

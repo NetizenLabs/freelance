@@ -1,7 +1,95 @@
 {
   "rewrites": [
     {
-      "source": "/((?!.*\\.).*)",
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/1099-tax-calculator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/w2-vs-1099-calculator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/freelance-hourly-rate-calculator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/upwork-fee-and-tax-calculator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/fiverr-fee-and-tax-calculator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/how-to-pay-quarterly-taxes-texas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/upwork-vs-fiverr-fees-us-developers-2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/top-tax-write-offs-digital-marketers-2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/self-employment-tax-explained-2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/how-much-to-save-for-taxes-5000-project",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/1099-nec-vs-1099-k-2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/home-office-deduction-2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/quarterly-estimated-taxes-california-2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/track-business-expenses-freelancer",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/are-upwork-fees-tax-deductible",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/92-35-rule-explained",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/safe-harbor-rules-high-income-freelancers-2026",
       "destination": "/index.html"
     }
   ]
