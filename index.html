@@ -24,6 +24,32 @@
     <meta name="twitter:description" content="Free freelance tax calculator: estimate 2026 self-employment tax (15.3% on 92.35% of profit), income tax, Upwork/Fiverr fees and your true take-home pay." />
     <meta name="twitter:image" content="/opengraph.jpg" />
 
+    <style>
+      /* Critical first-paint CSS: styles the prerendered shell and page
+         background before the main stylesheet/JS arrive, so slow loads
+         show structured ledger content instead of unstyled text. */
+      html { background: #f8f8f5; }
+      body {
+        margin: 0;
+        background: #f8f8f5;
+        color: #0f172a;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .prerender-shell { max-width: 64rem; margin: 0 auto; padding: 3rem 1rem 4rem; line-height: 1.65; }
+      .prerender-shell h1 { font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 1rem; }
+      .prerender-shell h2 { font-size: 1.5rem; letter-spacing: -0.01em; margin: 2.5rem 0 0.75rem; }
+      .prerender-shell h3 { font-size: 1.125rem; margin: 1.75rem 0 0.5rem; }
+      .prerender-shell p, .prerender-shell li { max-width: 48rem; }
+      .prerender-shell a { color: #29704d; }
+      .prerender-shell table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .prerender-shell th, .prerender-shell td { border: 1px solid #dde3ea; padding: 0.5rem 0.75rem; text-align: left; }
+      @media (prefers-color-scheme: dark) {
+        html, body { background: #0a0f1e; color: #eef2f8; }
+        .prerender-shell a { color: #5fc98f; }
+        .prerender-shell th, .prerender-shell td { border-color: #26314d; }
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">

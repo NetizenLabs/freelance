@@ -1,7 +1,4 @@
-import React from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import React, { Suspense, lazy } from "react";
 import { Calculator, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Router, Switch, Route, Link, useLocation } from "wouter";
@@ -17,22 +14,32 @@ function useScrollToTop() {
   }, [location]);
 }
 
-// Pages
+// Homepage stays in the initial bundle; every other route (tools,
+// blog data, statics) is code-split so first load ships far less JS.
 import LandingPage from "@/pages/LandingPage";
-import Generic1099ToolLayout from "@/components/tools/layouts/Generic1099ToolLayout";
-import UpworkToolLayout from "@/components/tools/layouts/UpworkToolLayout";
-import FiverrToolLayout from "@/components/tools/layouts/FiverrToolLayout";
-import RateCalculator from "@/pages/tools/RateCalculator";
-import W2vs1099 from "@/pages/tools/W2vs1099";
-import About from "@/pages/About";
-import Terms from "@/pages/Terms";
-import Contact from "@/pages/Contact";
-import Privacy from "@/pages/Privacy";
-import Blog from "@/pages/Blog";
-import BlogPost from "@/pages/BlogPost";
-import NotFound from "@/pages/not-found";
+const Generic1099ToolLayout = lazy(() => import("@/components/tools/layouts/Generic1099ToolLayout"));
+const UpworkToolLayout = lazy(() => import("@/components/tools/layouts/UpworkToolLayout"));
+const FiverrToolLayout = lazy(() => import("@/components/tools/layouts/FiverrToolLayout"));
+const RateCalculator = lazy(() => import("@/pages/tools/RateCalculator"));
+const W2vs1099 = lazy(() => import("@/pages/tools/W2vs1099"));
+const About = lazy(() => import("@/pages/About"));
+const Terms = lazy(() => import("@/pages/Terms"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
+const Blog = lazy(() => import("@/pages/Blog"));
+const BlogPost = lazy(() => import("@/pages/BlogPost"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+const Toaster = lazy(() =>
+  import("@/components/ui/toaster").then((m) => ({ default: m.Toaster }))
+);
 
-const queryClient = new QueryClient();
+function RouteFallback() {
+  return (
+    <main className="flex-1 container mx-auto px-4 py-14 max-w-5xl w-full min-h-[60vh]" aria-busy="true">
+      <p className="text-muted-foreground">Loading…</p>
+    </main>
+  );
+}
 
 const TOOL_LINKS = [
   { href: "/tools/1099-tax-calculator", label: "1099 calculator", short: "1099" },
@@ -145,6 +152,7 @@ function MainLayout() {
         )}
       </header>
 
+      <Suspense fallback={<RouteFallback />}>
       <Switch>
         <Route path="/" component={LandingPage} />
         <Route path="/tools/1099-tax-calculator" component={Generic1099ToolLayout} />
@@ -160,6 +168,7 @@ function MainLayout() {
         <Route path="/blog/:slug" component={BlogPost} />
         <Route component={NotFound} />
       </Switch>
+      </Suspense>
 
       <footer className="border-t border-border bg-muted/20 py-12 mt-auto">
         <div className="container mx-auto px-4 max-w-5xl">
@@ -238,14 +247,12 @@ function MainLayout() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Router base={base}>
-          <MainLayout />
-        </Router>
+    <Router base={base}>
+      <MainLayout />
+      <Suspense fallback={null}>
         <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+      </Suspense>
+    </Router>
   );
 }
 

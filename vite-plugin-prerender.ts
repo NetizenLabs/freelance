@@ -740,7 +740,7 @@ function renderRoute(shell: string, route: SeoRoute): string {
     `</ul></nav>`;
   const bodyHtml = route.htmlBody ?? route.body.map((p) => `<p>${esc(p)}</p>`).join("");
   const staticBlock =
-    `<main><h1>${esc(route.h1)}</h1><p>${esc(route.lead)}</p>` +
+    `<main class="prerender-shell"><h1>${esc(route.h1)}</h1><p>${esc(route.lead)}</p>` +
     bodyHtml +
     faqHtml +
     (route.tailHtml ?? "") +
