@@ -1,6 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { POSTS, type BlogPost } from "./src/lib/blog";
+import {
+  REFRESH,
+  BLOG_INDEX_FAQS,
+  ARTICLE_DISCLAIMER,
+  CLUSTER_ORDER,
+  normalizeCategory,
+} from "./src/lib/blog-refresh";
+import type { Block, RefreshPost } from "./src/lib/blog-refresh-types";
 
 /**
  * Build-time SEO prerender for this SPA.
@@ -12,11 +21,28 @@ import type { Plugin } from "vite";
  *
  * Fix: after the bundle is written, emit dist/<route>/index.html for every
  * real route with its own title/meta/canonical/OG/JSON-LD plus a static,
- * visible content block inside #root (H1, lead answer, worked example,
- * FAQ, internal links). React's createRoot().render() replaces that block
+ * visible content block inside #root (H1, lead answer, body, FAQ,
+ * internal links). React's createRoot().render() replaces that block
  * on load, so users get the full app and crawlers/no-JS visitors get real
  * content that matches the page topic. Vercel serves these files before
  * the SPA rewrite in vercel.json.
+ *
+ * Blog content is single-sourced: this plugin imports POSTS and the
+ * refreshed post data (REFRESH) and emits the full article body — lead,
+ * headings, paragraphs, lists, tables, FAQs, sources — so the crawlable
+ * HTML matches what Blog.tsx / BlogPost.tsx render. That import is safe
+ * in the Node build context because src/lib/blog.ts has no imports at
+ * all and the blog-refresh modules are pure data with relative imports
+ * and type-only imports of blog-refresh-types: no "@/…" alias, no
+ * import.meta, no DOM or browser APIs. Keep it that way — adding a
+ * runtime import of a component, a CSS file or a browser API to any
+ * blog-refresh module would break the Vite config load.
+ *
+ * FAQPage schema is emitted only where the same Q/A is visible on the
+ * rendered page: home, all five tools (the 1099 tool's TaxEnrichment
+ * FAQ and the W-2 / hourly-rate / Upwork / Fiverr FAQ arrays mirrored
+ * verbatim above), the blog index (BLOG_INDEX_FAQS, rendered by
+ * Blog.tsx) and refreshed blog posts (rendered by BlogPost.tsx).
  *
  * Figures verified Dec 2026 against IRS/SSA sources:
  * - SE tax 15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of net
@@ -38,14 +64,28 @@ interface SeoRoute {
   description: string;
   h1: string;
   lead: string;
+  /** Plain-text paragraphs, rendered as <p> after the lead. */
   body: string[];
+  /** Pre-rendered HTML body (blog index / articles); replaces `body`. */
+  htmlBody?: string;
+  /** HTML rendered after the FAQ block (article sources / keep reading),
+   *  matching the visible page order in BlogPost.tsx. */
+  tailHtml?: string;
   faqs: Faq[];
+  /** Article metadata for blog posts; WebPage schema otherwise. */
+  article?: { datePublished: string; dateModified: string };
+  /** Disclaimer override; defaults to the generic wording. */
+  disclaimer?: string;
+  /** dist/404.html only: no canonical/OG URL or JSON-LD, robots
+   *  noindex — mirroring src/pages/not-found.tsx. */
+  notFound?: boolean;
 }
 
 const SITE = "https://taxforfreelancers.online";
 const DISCLAIMER =
   "Estimates only, based on IRS figures as of December 2026. This is not tax advice — confirm your situation with a qualified tax professional.";
 
+// Visible verbatim in the home / 1099-tool FAQ sections.
 const SE_FAQ: Faq = {
   q: "How much self-employment tax do freelancers pay in 2026?",
   a: "15.3% of 92.35% of your net profit: 12.4% for Social Security (only on combined wages and self-employment earnings up to the 2026 wage base of $184,500) plus 2.9% for Medicare with no cap. On $60,000 of net profit that is $60,000 × 92.35% × 15.3% = $8,477.73, before income tax. Half of SE tax is deductible when figuring adjusted gross income.",
@@ -70,6 +110,102 @@ const SET_ASIDE_FAQ: Faq = {
   q: "How much should I set aside from each 1099 payment?",
   a: "Until you know your tax bracket, setting aside roughly 25–30% of net profit is a common rule of thumb. On $60,000 of net profit, self-employment tax alone is $8,477.73 (about 14.13%), and federal income tax comes on top of that.",
 };
+
+// Visible FAQ Q/A on the Batch 1 tool pages, verbatim. The same
+// arrays feed the prerendered FAQ block and FAQPage schema below, so
+// schema text and visible text cannot drift apart.
+
+const W2_FAQS: Faq[] = [
+  {
+    q: "How much more should a 1099 contract pay than a W-2 salary?",
+    a: "On cash alone, roughly 10–18% more at common salary levels, because you pay both halves of Social Security and Medicare tax. With $5,000 of business expenses and no benefits counted, matching an $80,000 salary takes about a $91,023 contract. If the job's benefits are worth 15% of salary to you, the contract needs to be about $109,364 — roughly 37% more than the salary. The table on this page shows the same math at five salary levels.",
+  },
+  {
+    q: "Why is 1099 tax higher than W-2 tax on the same pay?",
+    a: "An employer pays half of the 15.3% Social Security and Medicare tax for a W-2 employee, so the employee sees 7.65%. A 1099 contractor pays the full 15.3%, applied to 92.35% of net profit, and can deduct half of that tax when figuring income tax. On $95,000 of net profit, self-employment tax is $13,423.07.",
+  },
+  {
+    q: "Does the comparison include health insurance and 401(k) benefits?",
+    a: "Only through the benefits-value input. Enter what the employer's health coverage, retirement match, paid time off and other benefits are worth to you per year; the verdict then shows the cash difference both with and without that value. The calculator does not price any specific plan.",
+  },
+  {
+    q: "What if I have both a W-2 job and 1099 income?",
+    a: "This page compares one offer against the other, so it assumes a single income source. With both, your W-2 wages use up part of the $184,500 Social Security wage base first and fill the lower income-tax brackets, so the 1099 income is taxed at your marginal rate. Use the 1099 tax calculator for the contract side and add your salary as other income in the quarterly planner there.",
+  },
+  {
+    q: "Are state taxes included?",
+    a: "No. This is a federal estimate for a single filer using the 2026 standard deduction of $16,100. State and local taxes, credits, itemized deductions and the qualified business income deduction are not included, so treat the result as a comparison, not a tax return.",
+  },
+];
+
+const RATE_FAQS: Faq[] = [
+  {
+    q: "How do I calculate my freelance hourly rate?",
+    a: "Start from the take-home pay you want, add business expenses, then gross up for self-employment and income tax to get required revenue. Divide by billable hours — the hours you can actually charge clients, not all working hours. For an $80,000 take-home target, $10,000 of expenses and 1,440 billable hours (30 a week, 48 weeks), required revenue is $118,782 and the rate is $82.49 an hour.",
+  },
+  {
+    q: "What counts as billable hours?",
+    a: "Only hours a client pays for. Marketing, proposals, invoicing, bookkeeping and learning are working hours but not billable ones, so a 40-hour week often holds 25–30 billable hours. Using 40 in this calculator understates the rate you need by a quarter or more.",
+  },
+  {
+    q: "Does the rate include platform fees like Upwork or Fiverr?",
+    a: "No. The result is the revenue that must reach you after platform fees. If a platform keeps a percentage, divide the rate by what you keep: at a 10% fee, $82.49 becomes $82.49 ÷ 0.90 = $91.66 an hour billed to the client. Fiverr's 20% seller fee means dividing by 0.80.",
+  },
+  {
+    q: "Why is the required revenue so much higher than my target?",
+    a: "Three layers sit between revenue and take-home: business expenses come off first, then self-employment tax (15.3% of 92.35% of profit), then federal income tax. In the default example, $118,782 of revenue leaves $80,000 after $10,000 of expenses, $15,370.34 of self-employment tax and $13,411.20 of income tax.",
+  },
+  {
+    q: "What is not included in this estimate?",
+    a: "State and local tax, health insurance premiums, retirement contributions, credits, itemized deductions and the qualified business income deduction. It assumes a single filer taking the 2026 standard deduction of $16,100 and no other income. Add premiums and retirement saving to your target take-home if you want the rate to fund them.",
+  },
+];
+
+const UPWORK_FAQS: Faq[] = [
+  {
+    q: "What is Upwork's freelancer service fee in 2026?",
+    a: "Since May 2025 the fee is variable, between 0% and 15% per contract. The rate for a contract is shown when you send a proposal or accept an offer, and it stays locked for that contract. It is not a flat 10% on new contracts, so enter your own contract's rate in this calculator — 10% is only the starting value.",
+  },
+  {
+    q: "Are Upwork fees tax-deductible?",
+    a: "Yes. The service fee is a business expense (Schedule C, commissions and fees), so you are taxed on profit after the fee, not on the gross amount the client paid. On $50,000 of gross earnings at a 10% fee, the $5,000 fee comes off before self-employment and income tax are figured.",
+  },
+  {
+    q: "Do I report the gross amount or what Upwork paid me?",
+    a: "Report the gross amount as income, then deduct the Upwork fee and your other business expenses. Reporting only the net payout understates both income and expenses and will not match the gross figure on any Form 1099-K you receive.",
+  },
+  {
+    q: "When does Upwork send a Form 1099-K?",
+    a: "For 2026, a payment platform must issue Form 1099-K only when it paid you more than $20,000 and more than 200 transactions in the year — both conditions, per platform. Some states set lower thresholds. Income below the threshold is still taxable whether or not a form arrives.",
+  },
+  {
+    q: "How much should I set aside from Upwork earnings for tax?",
+    a: "It depends on your total annual profit and other income, which is why this calculator works on annual figures. At $50,000 of gross earnings, a 10% fee and no other income or expenses, federal tax is $9,196.80 on $45,000 of profit — about 20.4% of profit, or 18.4% of the gross amount. The quarterly planner below splits an annual estimate into payment dates.",
+  },
+];
+
+const FIVERR_FAQS: Faq[] = [
+  {
+    q: "What fee does Fiverr charge sellers in 2026?",
+    a: "Fiverr keeps 20% of the order amount and credits the seller 80%. That seller fee is separate from the service fee buyers pay on top of the order price, which is not your income and not your deduction. This calculator deducts the 20% seller fee before figuring tax.",
+  },
+  {
+    q: "Is Fiverr's 20% fee tax-deductible?",
+    a: "Yes. It is a business expense (Schedule C, commissions and fees), so self-employment and income tax apply to profit after the fee. On $50,000 of annual orders, the $10,000 fee comes off first and tax is figured on the remaining $40,000, minus any other expenses.",
+  },
+  {
+    q: "Do I report the full order amount or the 80% Fiverr paid me?",
+    a: "Report the full order amount as income, then deduct Fiverr's 20% fee and your other business expenses. Reporting only the payout understates income and expenses and will not match the gross figure on any Form 1099-K you receive.",
+  },
+  {
+    q: "When does Fiverr send a Form 1099-K?",
+    a: "For 2026, a payment platform must issue Form 1099-K only when it paid you more than $20,000 and more than 200 transactions in the year — both conditions, per platform. Some states set lower thresholds. Income below the threshold is still taxable whether or not a form arrives.",
+  },
+  {
+    q: "How much of a Fiverr order do I actually keep?",
+    a: "At $50,000 of annual orders with no other expenses or income, a single filer keeps $32,067.29 — about 64.1% of the order total — after the $10,000 Fiverr fee, $5,651.82 of self-employment tax and $2,280.89 of federal income tax. The share kept falls as income rises into higher brackets, and rises if you have deductible expenses.",
+  },
+];
 
 const ROUTES: SeoRoute[] = [
   {
@@ -109,105 +245,178 @@ const ROUTES: SeoRoute[] = [
     path: "/tools/w2-vs-1099-calculator",
     title: "W-2 vs 1099 Calculator 2026 — Which Pays More After Tax?",
     description:
-      "Compare a W-2 salary with 1099 contract income after self-employment tax, benefits and expenses. A 1099 rate usually needs to be well above the W-2 hourly equivalent.",
-    h1: "W-2 vs 1099 Calculator",
-    lead: "As a W-2 employee your employer pays half of the 15.3% payroll tax and usually covers benefits; as a 1099 contractor you pay the full 15.3% SE tax (on 92.35% of profit) and fund your own benefits, so equal gross pay is not equal take-home pay.",
+      "Compare a W-2 salary with a 1099 contract after 2026 federal tax and benefits: an $80,000 salary keeps $65,110; a $100,000 contract keeps $70,983.",
+    h1: "W-2 vs 1099 calculator",
+    lead: "A $100,000 1099 contract with $5,000 of expenses keeps $70,983.47 after 2026 federal tax — $5,873.47 more cash than an $80,000 W-2 salary, which takes home $65,110. But if the job’s benefits are worth $12,000 a year to you, the contract falls $6,126.53 short. Enter your own offers below.",
     body: [
-      "Worked example: $60,000 of 1099 net profit carries $8,477.73 of SE tax in 2026, versus $4,590 of employee payroll tax (7.65%) on $60,000 of W-2 wages — before valuing health insurance, retirement match and paid leave.",
+      "By Abu Sufyan · Updated December 27, 2026 · 2026 figures checked against IRS sources (Rev. Proc. 2025-32; Schedule SE)",
+      "Tax year 2026, single filer, standard deduction $16,100 (Rev. Proc. 2025-32). No state or local tax, credits, itemized deductions, retirement contributions or qualified business income deduction.",
+      "W-2 FICA: 6.2% Social Security on salary up to the $184,500 wage base, 1.45% Medicare on all salary, and 0.9% Additional Medicare Tax on salary over $200,000. The employer's matching half is not counted as your pay.",
+      "1099 self-employment tax: 15.3% of 92.35% of net profit (contract minus expenses), with the 12.4% Social Security part capped at the $184,500 wage base and 0.9% Additional Medicare Tax over $200,000. Half of the Social Security and Medicare parts is deducted before income tax; the Additional Medicare part is not deductible.",
+      "Benefits are counted only at the dollar value you enter. Paid time off is worth roughly your daily pay for each day off, but the calculator does not estimate it for you.",
+      "The gross-up table was solved with the same formulas as the calculator, so entering a table row's contract amount, $5,000 of expenses and benefits at 15% of salary reproduces a near-zero difference (rounding aside).",
+      "Sources: IRS Rev. Proc. 2025-32 (2026 brackets and standard deduction); 2026 Schedule SE (92.35% base, $184,500 wage base, deductible half).",
     ],
-    faqs: [SE_FAQ],
+    faqs: W2_FAQS,
   },
   {
     path: "/tools/freelance-hourly-rate-calculator",
-    title: "Freelance Hourly Rate Calculator — Rate Needed After Tax & Expenses",
+    title: "Freelance Hourly Rate Calculator 2026 — Rate to Charge",
     description:
-      "Work backwards from the salary you want to the hourly rate you must charge, accounting for self-employment tax, unpaid time, expenses and platform fees.",
-    h1: "Freelance Hourly Rate Calculator",
-    lead: "Your rate has to cover income tax, 15.3% self-employment tax on 92.35% of profit, business expenses, and the hours you cannot bill — holidays, admin and finding work.",
+      "Work backwards from target take-home to your hourly rate after 2026 tax: an $80,000 target, $10,000 expenses and 1,440 billable hours needs $82.49 an hour.",
+    h1: "Freelance hourly rate calculator",
+    lead: "To take home $80,000 after 2026 federal tax with $10,000 of business expenses, you need $118,782 of revenue. At 30 billable hours a week with 4 weeks off — 1,440 billable hours a year — that is $82.49 an hour. Enter your own target below.",
     body: [
-      "Worked example: to net $60,000 of profit you must first cover $8,477.73 of SE tax plus income tax, so gross billings need to be materially higher than $60,000 even before expenses.",
+      "By Abu Sufyan · Updated December 27, 2026 · 2026 figures checked against IRS sources (Rev. Proc. 2025-32; Schedule SE)",
+      "The calculator solves backwards: it searches for the gross revenue whose take-home — after expenses, self-employment tax and federal income tax — equals your target, then divides by billable hours.",
+      "Tax year 2026, single filer, standard deduction $16,100 (Rev. Proc. 2025-32), no other income. State and local tax, credits, itemized deductions, retirement contributions and the qualified business income deduction are excluded.",
+      "Self-employment tax is 15.3% of 92.35% of net profit, Social Security part capped at the $184,500 wage base, plus 0.9% Additional Medicare Tax over $200,000. Half of the Social Security and Medicare parts is deducted before income tax.",
+      "Platform fees are not deducted. The required revenue is what must reach you; divide the rate by the share you keep (for example 0.80 on Fiverr) to get the price clients see.",
+      "If billable hours are zero, weeks off exceed 52, or the target cannot be reached, the calculator says so instead of printing a $0.00 rate.",
+      "Sources: IRS Rev. Proc. 2025-32 (2026 brackets and standard deduction); 2026 Schedule SE (92.35% base, $184,500 wage base, deductible half).",
     ],
-    faqs: [SE_FAQ],
+    faqs: RATE_FAQS,
   },
   {
     path: "/tools/upwork-fee-and-tax-calculator",
-    title: "Upwork Fee and Tax Calculator 2026 — Take-Home After Fees & SE Tax",
+    title: "Upwork Fee and Tax Calculator 2026 — Take-Home After Fees",
     description:
-      "Estimate Upwork earnings after platform fees, then 2026 self-employment tax (15.3% on 92.35% of net profit) and income tax. Upwork fees are generally deductible business expenses.",
-    h1: "Upwork Fee and Tax Calculator",
-    lead: "Tax is figured on net profit after deductible expenses, and Upwork service fees are generally a deductible business expense — so fees reduce both your income tax and your 15.3% self-employment tax base.",
+      "Upwork take-home after your contract fee (0–15%) and 2026 federal tax: $50,000 gross at a 10% fee keeps $35,803.20 after self-employment and income tax.",
+    h1: "Upwork fee and tax calculator",
+    lead: "Upwork’s freelancer fee is 0–15% per contract, locked when you propose or accept — not a flat 10%. At $50,000 of annual gross earnings with a 10% contract fee and no other expenses or income, you keep $35,803.20 after the $5,000 fee, $6,358.30 of self-employment tax and $2,838.50 of federal income tax. Enter your annual figures and your contract’s rate below.",
     body: [
-      "Worked example: $5,000 billed with $500 of fees and no other expenses leaves $4,500 of net profit; SE tax is $4,500 × 92.35% × 15.3% = $635.83, before income tax.",
+      "By Abu Sufyan · Updated December 27, 2026 · 2026 figures checked against IRS sources (Rev. Proc. 2025-32; Schedule SE)",
+      "Annual framing: tax brackets and the standard deduction are annual, so this calculator takes a full year of Upwork earnings, not a single project. A per-project figure would wrongly give every project its own standard deduction.",
+      "Upwork fee: variable 0–15% per contract since May 2025, shown at proposal or offer and locked for that contract (Upwork pricing page, checked December 27, 2026). The fee is deducted as a business expense before tax.",
+      "Self-employment tax: 15.3% of 92.35% of net profit, Social Security part capped at the $184,500 wage base combined with other wages, plus 0.9% Additional Medicare Tax over $200,000 single / $250,000 joint / $125,000 married filing separately. No SE tax if 92.35% of profit is under $400. Half of the Social Security and Medicare parts is deducted before income tax.",
+      "Income tax: 2026 brackets and standard deduction for your filing status (Rev. Proc. 2025-32). Other income is stacked first, so the income tax shown is the extra tax caused by the Upwork profit; other income is treated as wages for the wage base, which is an approximation if it is not wage income.",
+      "Excluded: state and local tax, credits, itemized deductions, retirement contributions, health-insurance deduction and the qualified business income deduction.",
+      "Sources: Upwork freelancer pricing (0–15% per-contract fee); IRS Rev. Proc. 2025-32; 2026 Schedule SE; IRS Form 1099-K guidance (more than $20,000 and more than 200 transactions per platform for 2026).",
     ],
-    faqs: [
-      SE_FAQ,
-      {
-        q: "Are Upwork fees tax-deductible?",
-        a: "Generally yes — platform service fees are an ordinary and necessary business expense reported on Schedule C, which lowers the net profit that both income tax and self-employment tax are figured on.",
-      },
-    ],
+    faqs: UPWORK_FAQS,
   },
   {
     path: "/tools/fiverr-fee-and-tax-calculator",
-    title: "Fiverr Fee and Tax Calculator 2026 — Take-Home After Fees & SE Tax",
+    title: "Fiverr Fee and Tax Calculator 2026 — Take-Home After 20%",
     description:
-      "Estimate Fiverr earnings after platform fees, then 2026 self-employment tax (15.3% on 92.35% of net profit) and income tax. Fiverr fees are generally deductible.",
-    h1: "Fiverr Fee and Tax Calculator",
-    lead: "You are taxed on net profit, not gross Fiverr sales: deductible platform fees come off first, then 15.3% self-employment tax applies to 92.35% of what remains.",
+      "Fiverr take-home after the 20% seller fee and 2026 federal tax: $50,000 of annual orders keeps $32,067.29 after self-employment and income tax.",
+    h1: "Fiverr fee and tax calculator",
+    lead: "Fiverr keeps 20% of every order, and tax then applies to what is left. At $50,000 of annual orders with no other expenses or income, a single filer keeps $32,067.29 after the $10,000 fee, $5,651.82 of self-employment tax and $2,280.89 of federal income tax — about 64.1% of the order total. Enter your annual figures below.",
     body: [
-      "Worked example: $5,000 of Fiverr sales with $1,000 of fees leaves $4,000 of net profit; SE tax is $4,000 × 92.35% × 15.3% = $565.18, before income tax.",
+      "By Abu Sufyan · Updated December 27, 2026 · 2026 figures checked against IRS sources (Rev. Proc. 2025-32; Schedule SE)",
+      "Annual framing: tax brackets and the standard deduction are annual, so this calculator takes a full year of Fiverr orders, not a single gig. A per-order figure would wrongly give every order its own standard deduction.",
+      "Fiverr seller fee: 20% of the order amount, seller credited 80% (Fiverr payment terms, checked December 27, 2026). The separate buyer service fee is not your income or deduction. The seller fee is deducted as a business expense before tax.",
+      "Self-employment tax: 15.3% of 92.35% of net profit, Social Security part capped at the $184,500 wage base combined with other wages, plus 0.9% Additional Medicare Tax over $200,000 single / $250,000 joint / $125,000 married filing separately. No SE tax if 92.35% of profit is under $400. Half of the Social Security and Medicare parts is deducted before income tax.",
+      "Income tax: 2026 brackets and standard deduction for your filing status (Rev. Proc. 2025-32). Other income is stacked first, so the income tax shown is the extra tax caused by the Fiverr profit; other income is treated as wages for the wage base, which is an approximation if it is not wage income.",
+      "Excluded: state and local tax, credits, itemized deductions, retirement contributions, health-insurance deduction and the qualified business income deduction.",
+      "Sources: Fiverr payment terms of service (20% seller fee, 80% credited); IRS Rev. Proc. 2025-32; 2026 Schedule SE; IRS Form 1099-K guidance (more than $20,000 and more than 200 transactions per platform for 2026).",
     ],
-    faqs: [SE_FAQ],
+    faqs: FIVERR_FAQS,
   },
   {
+    // Title, meta, H1, lead and FAQs mirror Blog.tsx exactly; the body
+    // (cluster sections with every post linked) is built below from
+    // POSTS + REFRESH.
     path: "/blog",
-    title: "Freelancer Tax Guides 2026 — Quarterly Taxes, Deductions & 1099s",
+    title: "Freelancer Tax Guides 2026 — Quarterly Taxes, Deductions and 1099s",
     description:
-      "Guides on quarterly estimated taxes, self-employment tax, the 92.35% rule, safe-harbor rules, home-office deduction, 1099-NEC vs 1099-K and freelancer write-offs.",
-    h1: "Freelancer Tax Guides",
+      "12 freelancer tax guides for 2026: 15.3% self-employment tax, quarterly due dates, deductions, 1099-NEC and 1099-K thresholds, and platform fees.",
+    h1: "Freelancer Tax Guides 2026",
     lead: "Plain-English guides to US freelancer taxes: quarterly estimated payments and safe harbors, the 15.3% self-employment tax, deductions, and 1099 reporting.",
     body: [],
-    faqs: [QUARTERLY_FAQ],
+    faqs: BLOG_INDEX_FAQS,
   },
   {
     path: "/about",
-    title: "About Tax For Freelancers — Free US Freelance Tax Calculators",
+    title: "About Tax For Freelancers — methodology and sources",
     description:
-      "Tax For Freelancers builds free calculators and guides that help US freelancers estimate self-employment tax, quarterly payments and take-home pay.",
+      "Built by Abu Sufyan (Netizen Labs, Lahore). How 2026 figures are sourced from IRS primary documents, checked, and what the calculators exclude.",
     h1: "About Tax For Freelancers",
-    lead: "Free calculators and guides for US freelancers estimating self-employment tax, quarterly estimated payments, platform fees and net income after tax.",
-    body: [],
+    lead: "Who runs this site, how its figures are sourced and checked, and what the calculators leave out.",
+    body: [
+      "By Abu Sufyan, Netizen Labs. Figures checked against IRS sources on December 27, 2026.",
+      "Tax For Freelancers was built by Abu Sufyan, a developer based in Lahore, Pakistan, and is part of Netizen Labs, to model the moving parts of freelance income: platform fees, self-employment tax on 92.35% of net profit, the Social Security wage-base cap, the deductible half of self-employment tax, and quarterly estimated tax.",
+      "Methodology: 2026 figures come from IRS primary sources, including Revenue Procedure 2025-32 (2026 standard deduction: $16,100 single, $32,200 married filing jointly, $24,150 head of household), the 2026 Schedule SE (15.3% on 92.35% of net earnings, $184,500 Social Security wage base, deductible half), IRS Publications 334 and 505, the Instructions for Forms 1099-MISC and 1099-NEC (including the $2,000 threshold for 2026 payments), and platform terms for Upwork and Fiverr fees. Worked examples are recomputed from the formula, and a page's updated date changes only on a substantive edit.",
+      "Unless a page says otherwise, estimates exclude state and local taxes, tax credits, itemized deductions, retirement and HSA contributions, and income or deductions you do not enter.",
+      "This site provides estimates and general information only. It is not tax advice, and the author is not a CPA, enrolled agent or tax advisor. The calculators are free, need no account, and process the numbers you enter in your browser.",
+    ],
     faqs: [],
   },
   {
     path: "/contact",
-    title: "Contact Tax For Freelancers",
-    description: "Contact Tax For Freelancers about the freelance tax calculators and guides.",
+    title: "Contact | Tax For Freelancers",
+    description:
+      "Report a wrong figure, a bug or a suggestion for Tax For Freelancers, and what to include so a correction can be checked against IRS sources.",
     h1: "Contact",
-    lead: "Questions or corrections about the calculators and guides on Tax For Freelancers.",
-    body: [],
+    lead: "Corrections, bug reports and suggestions — and what to include so a reported figure can be checked quickly.",
+    body: [
+      "If you found a wrong figure, a calculator bug, or have a suggestion for improving a tool or guide, please get in touch. Correction reports are especially welcome: every figure on this site is meant to trace back to an IRS primary source.",
+      "Tax For Freelancers is run by Abu Sufyan as part of Netizen Labs, based in Lahore, Pakistan. There is no separate support inbox for this site; reach out through abusufyan.xyz (the author's own site) or netizenlabs.online (the studio behind this site). There is no guaranteed response time.",
+      "Reporting a wrong figure: include the exact page URL and heading or calculator, every input value and option that produced the result, what it showed versus what you expected and how you worked that out, a link to the IRS or platform source if you have one, and the date you saw it.",
+      "Please do not send tax documents, Social Security numbers, or other personal financial records — a correction report never needs them, and the calculators run in your browser without sending your inputs anywhere.",
+    ],
     faqs: [],
   },
   {
     path: "/privacy",
     title: "Privacy Policy | Tax For Freelancers",
-    description: "Privacy policy for Tax For Freelancers calculators and guides.",
+    description:
+      "Privacy Policy for Tax For Freelancers: calculators run in your browser, no account is required, and what analytics does and does not collect.",
     h1: "Privacy Policy",
-    lead: "How Tax For Freelancers handles visitor data.",
-    body: [],
+    lead: "Last updated: December 27, 2026",
+    body: [
+      "Calculator inputs stay in your browser: income, expenses, fee percentages, filing status and similar inputs are processed entirely client-side, are not sent to our servers or stored by us, and are not attached to any account, because the site has no accounts or sign-up.",
+      "Analytics: the site is set up to use Google Analytics in aggregate, only when a measurement ID is configured; when it runs it records page views and standard technical information, and Google may set cookies. Calculator inputs are never sent to analytics. Apart from analytics cookies, the site does not set cookies to track you across other websites.",
+      "External links (IRS documents, platform terms, other Netizen Labs sites) have their own privacy policies. If what the site collects changes — for example advertising, accounts or a newsletter — this policy and its date will be updated before or when that change goes live; the date only changes on a substantive edit.",
+      "Because calculator inputs are not collected and no accounts are required, there is no personal profile held by us to access, correct or delete. Questions go via the Contact page.",
+    ],
     faqs: [],
   },
   {
     path: "/terms",
-    title: "Terms of Use | Tax For Freelancers",
-    description: "Terms of use for Tax For Freelancers. Estimates only — not tax advice.",
-    h1: "Terms of Use",
-    lead: "Terms for using the Tax For Freelancers calculators and guides. Estimates only — not tax advice.",
-    body: [],
+    title: "Terms of Service | Tax For Freelancers",
+    description:
+      "Terms of Service for Tax For Freelancers: estimates and general information only, not tax advice, and the limits of what the calculators cover.",
+    h1: "Terms of Service",
+    lead: "Last updated: December 27, 2026",
+    body: [
+      "By accessing and using Tax For Freelancers (the \"Service\"), you accept and agree to be bound by these Terms of Service. The Service provides calculators and guides that estimate potential tax liabilities and net income, for educational and informational purposes; you are responsible for the accuracy of the inputs you provide.",
+      "Estimates only — not tax advice: the information provided is estimates and general information only and does not constitute financial, investment, legal, or tax advice, and using the Service does not create a professional-client relationship. Unless a page says otherwise, estimates exclude state and local taxes, tax credits, itemized deductions, and income or deductions you do not enter; the actual amount you owe may differ materially. Seek a certified public accountant (CPA) or other qualified tax professional before financial decisions, payment decisions, or filing.",
+      "The Service and its original content, features, and functionality are owned by the operator and protected by intellectual property laws. The Service is provided \"as is\" and \"as available\" without warranty, and the operator is not liable for indirect, incidental, special, consequential or punitive damages arising from use of, or inability to use, the Service.",
+      "These Terms may be modified at any time, effective when posted, and are governed by the laws of the operator's home jurisdiction (Pakistan). Questions go via the Contact page.",
+    ],
     faqs: [],
   },
 ];
 
+// Mirrors src/pages/not-found.tsx (title, meta, H1, lead, link list).
+// Written to dist/404.html, not routed like the pages above. Note the
+// vercel.json SPA rewrite still answers unknown paths with the
+// prerendered homepage (200) unless it is changed to let Vercel serve
+// this file with a 404 status — the file alone does not fix soft 404s.
+const NOT_FOUND_ROUTE: SeoRoute = {
+  path: "/404",
+  title: "Page not found | Tax For Freelancers",
+  description:
+    "That page does not exist on Tax For Freelancers. Find the 1099, W-2 vs 1099, hourly rate, Upwork and Fiverr calculators and freelancer tax guides from here.",
+  h1: "Page not found",
+  lead: "The page you are looking for does not exist, or may have moved. The calculators and guides below are the fastest way back in.",
+  body: [
+    "404",
+    "Home — Freelance tax overview and the self-employment tax panel.",
+    "1099 tax calculator — Self-employment tax, federal income tax and quarterly payments on 1099 income.",
+    "W-2 vs 1099 calculator — Compare a salary offer with a contract rate after tax, expenses and benefits.",
+    "Freelance hourly rate calculator — Work backwards from the take-home pay you want to the rate you need to charge.",
+    "Upwork fee and tax calculator — Upwork earnings after platform fees, then self-employment and income tax.",
+    "Fiverr fee and tax calculator — Fiverr earnings after platform fees, then self-employment and income tax.",
+    "Freelancer tax guides — Guides on quarterly taxes, deductions, platform fees and 1099 forms.",
+    "Followed a link from one of our own pages to get here? Please report it via the Contact page with the address you came from, so the broken link can be fixed.",
+  ],
+  faqs: [],
+  notFound: true,
+};
+
+// All five tools are linked from every prerendered page.
 const NAV_LINKS: [string, string][] = [
   ["/", "Freelance Tax Calculator"],
   ["/tools/1099-tax-calculator", "1099 Tax Calculator"],
@@ -229,14 +438,188 @@ function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function parseBlogPosts(src: string): { slug: string; title: string; description: string }[] {
-  const posts: { slug: string; title: string; description: string }[] = [];
-  const re = /\{\s*slug:\s*"([^"]+)"[\s\S]*?title:\s*"([^"]+)"[\s\S]*?description:\s*"([^"]+)"/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(src)) !== null) {
-    posts.push({ slug: m[1], title: m[2], description: m[3] });
+// Escape, then turn inline markdown links [label](/path) into anchors.
+function inline(s: string): string {
+  return esc(s).replace(
+    /\[([^\]]+)\]\((\/[^)\s]*|https?:\/\/[^)\s]+)\)/g,
+    (_m, label: string, href: string) => `<a href="${href}">${label}</a>`
+  );
+}
+
+function blockHtml(block: Block): string {
+  switch (block.type) {
+    case "h2":
+      return `<h2>${esc(block.text)}</h2>`;
+    case "h3":
+      return `<h3>${esc(block.text)}</h3>`;
+    case "p":
+      return `<p>${inline(block.text)}</p>`;
+    case "callout":
+      return `<p>${inline(block.text)}</p>`;
+    case "ul":
+      return `<ul>${block.items.map((item) => `<li>${inline(item)}</li>`).join("")}</ul>`;
+    case "table": {
+      const caption = block.caption ? `<caption>${esc(block.caption)}</caption>` : "";
+      const head = `<thead><tr>${block.head.map((cell) => `<th>${esc(cell)}</th>`).join("")}</tr></thead>`;
+      const rows = block.rows
+        .map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join("")}</tr>`)
+        .join("");
+      return `<table>${caption}${head}<tbody>${rows}</tbody></table>`;
+    }
+    case "link":
+      return (
+        `<p><a href="${esc(block.href)}">${esc(block.label)}</a>` +
+        (block.text ? ` — ${esc(block.text)}` : "") +
+        `</p>`
+      );
+    default:
+      return "";
   }
-  return posts;
+}
+
+function mergedTitle(post: BlogPost): string {
+  return REFRESH[post.slug]?.title ?? post.title;
+}
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+// "2026-12-27" -> "December 27, 2026" (or short month), matching the
+// visible byline formatting without timezone drift.
+function formatDate(iso: string, short = false): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const name = MONTHS[month - 1] ?? "";
+  return `${short ? name.slice(0, 3) : name} ${day}, ${year}`;
+}
+
+function blogIndexBody(): string {
+  const byline =
+    `<p>By Abu Sufyan · Figures checked against IRS and platform sources; ` +
+    `each guide shows its own updated date.</p>`;
+  // Same cluster order and category normalization as Blog.tsx.
+  const present: string[] = [];
+  for (const post of POSTS) {
+    const category = normalizeCategory(REFRESH[post.slug]?.category ?? post.category);
+    if (!present.includes(category)) present.push(category);
+  }
+  const categories = [
+    ...CLUSTER_ORDER.filter((cat) => present.includes(cat)),
+    ...present.filter((cat) => !CLUSTER_ORDER.includes(cat)),
+  ];
+  const sections = categories
+    .map((category) => {
+      const rows = POSTS.filter(
+        (post) =>
+          normalizeCategory(REFRESH[post.slug]?.category ?? post.category) === category
+      )
+        .map((post) => {
+          const refresh = REFRESH[post.slug];
+          const description = refresh?.description ?? post.description;
+          const date = refresh
+            ? `Updated ${formatDate(refresh.updatedAt, true)}`
+            : formatDate(post.publishedAt, true);
+          const readTime = refresh?.readTime ?? post.readTime;
+          return (
+            `<li><a href="/blog/${post.slug}">${esc(mergedTitle(post))}</a>` +
+            `<p>${esc(description)}</p>` +
+            `<p>${esc(category)} · ${esc(date)} · ${readTime} min read</p></li>`
+          );
+        })
+        .join("");
+      return `<h2>${esc(category)}</h2><ul>${rows}</ul>`;
+    })
+    .join("");
+  const tool =
+    `<p><a href="/tools/1099-tax-calculator">1099 tax calculator</a> — ` +
+    `Estimate self-employment tax, income tax and quarterly payments on your own profit figure.</p>`;
+  return byline + sections + tool;
+}
+
+function articleBody(post: BlogPost, refresh: RefreshPost): string {
+  const byline =
+    `<p>By Abu Sufyan · Published ${formatDate(post.publishedAt)} · ` +
+    `Updated ${formatDate(refresh.updatedAt)} · ${refresh.readTime} min read</p>`;
+  const blocks = refresh.blocks.map(blockHtml).join("");
+  const tool =
+    `<p><a href="${esc(refresh.tool.href)}">${esc(refresh.tool.label)}</a> — ` +
+    `Run the numbers in this guide on your own income.</p>`;
+  return byline + blocks + tool;
+}
+
+function articleTail(post: BlogPost, refresh: RefreshPost): string {
+  const sources =
+    refresh.sources.length > 0
+      ? `<h2>Sources</h2><ul>${refresh.sources
+          .map((s) => `<li><a href="${esc(s.href)}">${esc(s.label)}</a></li>`)
+          .join("")}</ul>`
+      : "";
+  const related = refresh.related
+    .filter((slug) => slug !== post.slug)
+    .map((slug) => POSTS.find((p) => p.slug === slug))
+    .filter((p): p is BlogPost => Boolean(p));
+  const keepReading =
+    related.length > 0
+      ? `<h2>Keep reading</h2><ul>${related
+          .map((p) => `<li><a href="/blog/${p.slug}">${esc(mergedTitle(p))}</a></li>`)
+          .join("")}</ul>`
+      : "";
+  return sources + keepReading;
+}
+
+// Fallback for a post with no refresh entry yet: emit its original body
+// text rather than the old title-and-description-only stub.
+function legacyBody(post: BlogPost): string {
+  return post.content
+    .map((block) => {
+      switch (block.type) {
+        case "h2":
+          return `<h2>${esc(block.text)}</h2>`;
+        case "h3":
+          return `<h3>${esc(block.text)}</h3>`;
+        case "ul":
+          return `<ul>${block.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
+        case "cta":
+          return "";
+        default:
+          return `<p>${esc(block.text)}</p>`;
+      }
+    })
+    .join("");
+}
+
+function blogRoutes(): SeoRoute[] {
+  return POSTS.map((post) => {
+    const refresh = REFRESH[post.slug];
+    if (!refresh) {
+      return {
+        path: `/blog/${post.slug}`,
+        title: post.title,
+        description: post.description,
+        h1: post.title,
+        lead: post.description,
+        body: [],
+        htmlBody: legacyBody(post),
+        faqs: [],
+        article: { datePublished: post.publishedAt, dateModified: post.publishedAt },
+        disclaimer: ARTICLE_DISCLAIMER,
+      };
+    }
+    return {
+      path: `/blog/${post.slug}`,
+      title: refresh.title,
+      description: refresh.description,
+      h1: refresh.title,
+      lead: refresh.lead,
+      body: [],
+      htmlBody: articleBody(post, refresh),
+      tailHtml: articleTail(post, refresh),
+      faqs: refresh.faqs,
+      article: { datePublished: post.publishedAt, dateModified: refresh.updatedAt },
+      disclaimer: ARTICLE_DISCLAIMER,
+    };
+  });
 }
 
 // Replace the first match and strip any duplicates, so each prerendered
@@ -259,6 +642,13 @@ function renderRoute(shell: string, route: SeoRoute): string {
   // otherwise pages serve two conflicting canonical tags.
   html = html.replace(/<link\s+rel="canonical"[^>]*>\s*/gi, "");
   html = html.replace(/<meta\s+property="og:url"[^>]*>\s*/gi, "");
+  if (route.notFound) {
+    html = replaceOnce(
+      html,
+      /<meta name="robots" content="[^"]*" \/>/gi,
+      `<meta name="robots" content="noindex, follow" />`
+    );
+  }
   html = replaceOnce(html, /<title>[^<]*<\/title>/gi, `<title>${esc(route.title)}</title>`);
   html = replaceOnce(
     html,
@@ -286,16 +676,31 @@ function renderRoute(shell: string, route: SeoRoute): string {
     `<meta name="twitter:description" content="${esc(route.description)}" />`
   );
 
-  const jsonLd: Record<string, unknown>[] = [
-    {
-      "@context": "https://schema.org",
-      "@type": route.path.startsWith("/blog/") ? "Article" : "WebPage",
-      name: route.title,
-      description: route.description,
-      url: canonical,
-      inLanguage: "en-US",
-    },
-  ];
+  const jsonLd: Record<string, unknown>[] = route.notFound
+    ? []
+    : [
+    route.article
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: route.title,
+          description: route.description,
+          url: canonical,
+          inLanguage: "en-US",
+          datePublished: route.article.datePublished,
+          dateModified: route.article.dateModified,
+          author: { "@type": "Person", name: "Abu Sufyan", url: `${SITE}/about` },
+          mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+        }
+      : {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: route.title,
+          description: route.description,
+          url: canonical,
+          inLanguage: "en-US",
+        },
+      ];
   if (route.faqs.length > 0) {
     jsonLd.push({
       "@context": "https://schema.org",
@@ -308,13 +713,19 @@ function renderRoute(shell: string, route: SeoRoute): string {
     });
   }
   const headExtra = [
-    `<link rel="canonical" href="${canonical}" />`,
-    `<meta property="og:url" content="${canonical}" />`,
+    ...(route.notFound
+      ? []
+      : [
+          `<link rel="canonical" href="${canonical}" />`,
+          `<meta property="og:url" content="${canonical}" />`,
+        ]),
     ...jsonLd.map(
       (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
     ),
   ].join("\n    ");
-  html = html.replace("</head>", `    ${headExtra}\n  </head>`);
+  if (headExtra) {
+    html = html.replace("</head>", `    ${headExtra}\n  </head>`);
+  }
 
   const faqHtml =
     route.faqs.length > 0
@@ -327,12 +738,14 @@ function renderRoute(shell: string, route: SeoRoute): string {
       .map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`)
       .join("") +
     `</ul></nav>`;
+  const bodyHtml = route.htmlBody ?? route.body.map((p) => `<p>${esc(p)}</p>`).join("");
   const staticBlock =
     `<main><h1>${esc(route.h1)}</h1><p>${esc(route.lead)}</p>` +
-    route.body.map((p) => `<p>${esc(p)}</p>`).join("") +
+    bodyHtml +
     faqHtml +
+    (route.tailHtml ?? "") +
     navHtml +
-    `<p>${esc(DISCLAIMER)}</p></main>`;
+    `<p>${esc(route.disclaimer ?? DISCLAIMER)}</p></main>`;
   html = html.replace('<div id="root"></div>', `<div id="root">${staticBlock}</div>`);
   return html;
 }
@@ -352,21 +765,10 @@ export function prerenderPlugin(): Plugin {
       if (!fs.existsSync(shellPath)) return;
       const shell = fs.readFileSync(shellPath, "utf-8");
 
-      const routes: SeoRoute[] = [...ROUTES];
-      const blogPath = path.resolve(root, "src/lib/blog.ts");
-      if (fs.existsSync(blogPath)) {
-        for (const post of parseBlogPosts(fs.readFileSync(blogPath, "utf-8"))) {
-          routes.push({
-            path: `/blog/${post.slug}`,
-            title: post.title,
-            description: post.description,
-            h1: post.title,
-            lead: post.description,
-            body: [],
-            faqs: [],
-          });
-        }
-      }
+      const routes: SeoRoute[] = ROUTES.map((route) =>
+        route.path === "/blog" ? { ...route, htmlBody: blogIndexBody() } : route
+      );
+      routes.push(...blogRoutes());
 
       for (const route of routes) {
         const html = renderRoute(shell, route);
@@ -378,8 +780,14 @@ export function prerenderPlugin(): Plugin {
           fs.writeFileSync(path.join(dir, "index.html"), html);
         }
       }
+      fs.writeFileSync(
+        path.join(outDir, "404.html"),
+        renderRoute(shell, NOT_FOUND_ROUTE)
+      );
       // eslint-disable-next-line no-console
-      console.log(`[prerender] wrote ${routes.length} static SEO pages`);
+      console.log(
+        `[prerender] wrote ${routes.length} static SEO pages + 404.html`
+      );
     },
   };
 }
