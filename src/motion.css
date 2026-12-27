@@ -1,0 +1,263 @@
+/*
+ * Ledger motion layer.
+ * Transform / opacity / border / background / shadow only — nothing here
+ * changes layout size, so hover and state changes never shift content.
+ * Everything is disabled under prefers-reduced-motion at the bottom.
+ */
+
+/* ---- Link underline: grows from the left, offset kept clear of descenders */
+.ledger-link {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% + 2px);
+  background-size: 0% 1px;
+  transition:
+    background-size 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 160ms ease,
+    opacity 160ms ease;
+}
+.ledger-link:hover,
+.ledger-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ---- Index / ledger rows: accent edge + hairline lift on hover */
+.ledger-row {
+  box-shadow: inset 2px 0 0 transparent;
+  transition:
+    background-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ledger-row:hover {
+  background-color: hsl(var(--muted) / 0.4);
+  box-shadow: inset 2px 0 0 hsl(var(--primary));
+  transform: translateX(2px);
+}
+.ledger-row:focus-visible {
+  background-color: hsl(var(--muted) / 0.4);
+  box-shadow: inset 2px 0 0 hsl(var(--primary));
+}
+.ledger-arrow {
+  transition:
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 160ms ease;
+}
+.ledger-row:hover .ledger-arrow,
+.ledger-row:focus-visible .ledger-arrow {
+  transform: translateX(3px);
+  color: hsl(var(--primary));
+}
+
+/* ---- Sticky header: shadow appears once the page scrolls */
+.site-header {
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+.site-header[data-scrolled="true"] {
+  box-shadow: 0 1px 0 hsl(var(--border)), 0 8px 24px -16px hsl(var(--foreground) / 0.25);
+}
+
+/* ---- Mobile nav panel */
+.mobile-nav {
+  animation: mobile-nav-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: top center;
+}
+@keyframes mobile-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Focus: one visible ring treatment for interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+input,
+select,
+textarea {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: hsl(var(--primary));
+}
+button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 120ms ease;
+}
+button:active {
+  transform: scale(0.98);
+}
+
+/* ---- Preset chips (SeTaxPanel): selected state settles, never jumps */
+.preset-chip {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.preset-chip:hover {
+  transform: translateY(-1px);
+}
+.preset-chip[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px hsl(var(--primary));
+}
+
+/* ---- Split bars: width eases between values */
+.split-bar {
+  transition: width 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---- Result values: brief highlight when the number changes.
+   Applied via key={value} so the animation replays on change. */
+.result-value {
+  animation: result-highlight 520ms ease-out;
+  border-radius: 0.25rem;
+}
+@keyframes result-highlight {
+  0% {
+    background-color: hsl(var(--primary) / 0.14);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.result-row {
+  transition: background-color 200ms ease;
+}
+.result-row:hover {
+  background-color: hsl(var(--muted) / 0.35);
+}
+
+/* ---- Copied confirmation: check mark draws itself in */
+.copied-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: copied-draw 320ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes copied-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.copied-label {
+  animation: copied-in 200ms ease-out;
+}
+@keyframes copied-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Quarter strip cells */
+.quarter-cell {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* ---- FAQ / disclosure rows */
+details > summary {
+  cursor: pointer;
+  list-style: none;
+  transition: color 160ms ease;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary:hover {
+  color: hsl(var(--primary));
+}
+details[open] > summary {
+  color: hsl(var(--foreground));
+}
+details[open] > *:not(summary) {
+  animation: details-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Ledger prose tables (Layout): tabular figures, row hover */
+.ledger-prose table {
+  font-variant-numeric: tabular-nums;
+}
+.ledger-prose tbody tr {
+  transition: background-color 140ms ease;
+}
+.ledger-prose tbody tr:hover {
+  background-color: hsl(var(--muted) / 0.4);
+}
+.ledger-prose td,
+.ledger-prose th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Reduced motion: state changes still happen, instantly */
+@media (prefers-reduced-motion: reduce) {
+  .ledger-link,
+  .ledger-row,
+  .ledger-arrow,
+  .site-header,
+  .preset-chip,
+  .split-bar,
+  .result-row,
+  .quarter-cell,
+  button,
+  input,
+  select,
+  textarea,
+  details > summary,
+  .ledger-prose tbody tr {
+    transition: none;
+  }
+  .mobile-nav,
+  .result-value,
+  .copied-label,
+  details[open] > *:not(summary) {
+    animation: none;
+  }
+  .copied-check path {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .ledger-row:hover,
+  .preset-chip:hover,
+  button:active {
+    transform: none;
+  }
+  .ledger-row:hover .ledger-arrow,
+  .ledger-row:focus-visible .ledger-arrow {
+    transform: none;
+  }
+}

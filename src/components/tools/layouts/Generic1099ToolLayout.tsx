@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import QuarterlyPlanner from "@/components/QuarterlyPlanner";
 import { useSeo, useJsonLd, absoluteUrl } from "@/lib/seo";
 import { calculateFederalIncomeTax, FilingStatus, STANDARD_DEDUCTION } from "@/lib/tax-brackets";
+import { computeSETax } from "@/lib/tax";
+import { BylineLine, RelatedLinks } from "@/components/ToolGuide";
 import {
   TOOL_1099_FAQS,
   EstimatedTaxSection,
@@ -17,10 +19,6 @@ import {
   TexasNote,
 } from "@/components/TaxEnrichment";
 
-const SS_TAX_RATE = 0.124;
-const MEDICARE_TAX_RATE = 0.029;
-const SS_CAP = 184500;
-const SE_MULTIPLIER = 0.9235;
 
 export default function Generic1099ToolLayout() {
   useSeo({
@@ -44,31 +42,34 @@ export default function Generic1099ToolLayout() {
 
   const { toast } = useToast();
   
-  const [grossInput, setGrossInput] = useState<string>("");
+  const [grossInput, setGrossInput] = useState<string>("60000");
   const [expensesInput, setExpensesInput] = useState<string>("");
   const [ytdInput, setYtdInput] = useState<string>("");
   const [filingStatus, setFilingStatus] = useState<FilingStatus>("single");
+  const [copied, setCopied] = useState(false);
 
-  const gross = parseFloat(grossInput) || 0;
-  const expenses = parseFloat(expensesInput) || 0;
-  const ytd = parseFloat(ytdInput) || 0;
+  const gross = Math.max(0, parseFloat(grossInput) || 0);
+  const expenses = Math.max(0, parseFloat(expensesInput) || 0);
+  const ytd = Math.max(0, parseFloat(ytdInput) || 0);
 
   const netAfterExpenses = Math.max(0, gross - expenses);
 
-  const taxableSEBase = netAfterExpenses * SE_MULTIPLIER;
-  const medicareTax = taxableSEBase * MEDICARE_TAX_RATE;
-  
-  let ssTax = 0;
-  if (ytd >= SS_CAP) {
-    ssTax = 0;
-  } else {
-    const remainingUnderCap = Math.max(0, SS_CAP - ytd);
-    const taxableForSS = Math.min(taxableSEBase, remainingUnderCap);
-    ssTax = taxableForSS * SS_TAX_RATE;
-  }
-
-  const seTax = ssTax + medicareTax;
-  const seTaxDeduction = seTax / 2;
+  // Same SE math as every other tool: computeSETax applies the 92.35%
+  // base, the $400 floor, the $184,500 Social Security wage base
+  // combined with prior YTD wages, and the 0.9% Additional Medicare
+  // Tax over the filing-status threshold. The deductible half
+  // excludes the Additional Medicare part.
+  const taxStatus =
+    filingStatus === "married_jointly"
+      ? "mfj"
+      : filingStatus === "married_separately"
+        ? "mfs"
+        : filingStatus === "head_of_household"
+          ? "hoh"
+          : "single";
+  const se = computeSETax(netAfterExpenses, taxStatus, ytd);
+  const seTax = se.totalSETax;
+  const seTaxDeduction = se.deductibleSETax;
   const adjustedGrossIncome = netAfterExpenses - seTaxDeduction;
   const taxableIncomeForFederal = Math.max(0, adjustedGrossIncome - STANDARD_DEDUCTION[filingStatus]);
   const federalIncomeTax = calculateFederalIncomeTax(taxableIncomeForFederal, filingStatus);
@@ -80,9 +81,23 @@ export default function Generic1099ToolLayout() {
   const formatCurrency = (val: number) => 
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
 
-  const handleCopySummary = () => {
-    navigator.clipboard.writeText(`1099 Net: ${formatCurrency(finalTakeHome)}\nTax: ${formatCurrency(totalTax)}`);
-    toast({ title: "Copied to clipboard" });
+  const handleCopySummary = async () => {
+    const summary = [
+      `1099 annual estimate: ${formatCurrency(gross)} gross, ${formatCurrency(expenses)} expenses.`,
+      `Net profit: ${formatCurrency(netAfterExpenses)}`,
+      `Self-employment tax: ${formatCurrency(seTax)}`,
+      `Federal income tax: ${formatCurrency(federalIncomeTax)}`,
+      `Take-home: ${formatCurrency(finalTakeHome)}`,
+      "2026 federal estimate, not tax advice.",
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+      toast({ title: "Copied to clipboard" });
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -95,6 +110,7 @@ export default function Generic1099ToolLayout() {
           the 12.4% Social Security part capped at $184,500 of combined
           earnings. Enter your income and expenses to estimate both.
         </p>
+        <BylineLine />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
@@ -143,13 +159,19 @@ export default function Generic1099ToolLayout() {
         <CardContent className="p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-8">
           <div>
             <h3 className="text-muted-foreground font-medium text-sm mb-2">Estimated take-home</h3>
-            <div className="text-5xl md:text-6xl font-semibold tracking-tight tabular-nums">{formatCurrency(finalTakeHome)}</div>
+            <div key={finalTakeHome} className="result-value inline-block px-1 -mx-1 text-5xl md:text-6xl font-semibold tracking-tight tabular-nums">{formatCurrency(finalTakeHome)}</div>
           </div>
           <div className="space-y-2 text-right">
             <div className="flex justify-end gap-4 text-muted-foreground">
               <span>SE Tax:</span>
               <span className="font-semibold">{formatCurrency(seTax)}</span>
             </div>
+            {se.additionalMedicareTax > 0 && (
+              <div className="flex justify-end gap-4 text-muted-foreground text-sm">
+                <span>of which Additional Medicare Tax (0.9%):</span>
+                <span className="font-semibold">{formatCurrency(se.additionalMedicareTax)}</span>
+              </div>
+            )}
             <div className="flex justify-end gap-4 text-muted-foreground">
               <span>Federal Tax:</span>
               <span className="font-semibold">{formatCurrency(federalIncomeTax)}</span>
@@ -163,7 +185,14 @@ export default function Generic1099ToolLayout() {
         <CardFooter className="bg-muted/40 p-4 flex justify-between items-center">
           <span className="text-sm font-medium tabular-nums">Effective rate: {effectiveTaxRate.toFixed(1)}%</span>
           <Button variant="secondary" onClick={handleCopySummary} className="active:scale-[0.97] transition-transform duration-150 ease-out">
-            <Copy className="mr-2 h-4 w-4" /> Copy
+            {copied ? (
+              <Check className="copied-check mr-2 h-4 w-4" />
+            ) : (
+              <Copy className="mr-2 h-4 w-4" />
+            )}
+            <span aria-live="polite" className={copied ? "copied-label" : undefined}>
+              {copied ? "Summary copied" : "Copy summary"}
+            </span>
           </Button>
         </CardFooter>
       </Card>
@@ -192,6 +221,35 @@ export default function Generic1099ToolLayout() {
         </p>
       </section>
       <FaqSection faqs={TOOL_1099_FAQS} />
+
+      <RelatedLinks
+        links={[
+          {
+            href: "/tools/w2-vs-1099-calculator",
+            label: "W-2 vs 1099 calculator",
+            description:
+              "Compare a salary offer with a contract rate after tax, expenses and benefits.",
+          },
+          {
+            href: "/tools/freelance-hourly-rate-calculator",
+            label: "Freelance hourly rate calculator",
+            description:
+              "Work backwards from the take-home pay you want to the rate you need to charge.",
+          },
+          {
+            href: "/tools/upwork-fee-and-tax-calculator",
+            label: "Upwork fee and tax calculator",
+            description:
+              "Upwork earnings after platform fees, then self-employment and income tax.",
+          },
+          {
+            href: "/tools/fiverr-fee-and-tax-calculator",
+            label: "Fiverr fee and tax calculator",
+            description:
+              "Fiverr earnings after platform fees, then self-employment and income tax.",
+          },
+        ]}
+      />
     </main>
   );
 }

@@ -1,12 +1,18 @@
 import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Copy, CalendarDays } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { FilingStatus, getBrackets, getStandardDeduction, computeTaxFromBrackets, computeSETax } from "@/lib/tax";
+
+const QUARTERS = [
+  { term: "Q1", date: "April 15, 2026", shortDate: "Apr 15, 2026", iso: "2026-04-15" },
+  { term: "Q2", date: "June 15, 2026", shortDate: "Jun 15, 2026", iso: "2026-06-15" },
+  { term: "Q3", date: "September 15, 2026", shortDate: "Sep 15, 2026", iso: "2026-09-15" },
+  { term: "Q4", date: "January 15, 2027", shortDate: "Jan 15, 2027", iso: "2027-01-15" },
+];
 
 export default function QuarterlyPlanner() {
   const { toast } = useToast();
@@ -15,10 +21,11 @@ export default function QuarterlyPlanner() {
   const [otherIncomeInput, setOtherIncomeInput] = useState<string>("");
   const [withholdingInput, setWithholdingInput] = useState<string>("");
   const [filingStatus, setFilingStatus] = useState<FilingStatus>("single");
+  const [copied, setCopied] = useState(false);
 
-  const seIncome = parseFloat(seIncomeInput) || 0;
-  const otherIncome = parseFloat(otherIncomeInput) || 0;
-  const withholding = parseFloat(withholdingInput) || 0;
+  const seIncome = Math.max(0, parseFloat(seIncomeInput) || 0);
+  const otherIncome = Math.max(0, parseFloat(otherIncomeInput) || 0);
+  const withholding = Math.max(0, parseFloat(withholdingInput) || 0);
 
   // SE Tax
   const { totalSETax, deductibleSETax } = computeSETax(seIncome, filingStatus);
@@ -27,7 +34,7 @@ export default function QuarterlyPlanner() {
   const agi = seIncome + otherIncome - deductibleSETax;
   const standardDeduction = getStandardDeduction(filingStatus);
   const taxableIncome = Math.max(0, agi - standardDeduction);
-  
+
   const brackets = getBrackets(filingStatus);
   const federalIncomeTax = computeTaxFromBrackets(taxableIncome, brackets);
 
@@ -35,14 +42,22 @@ export default function QuarterlyPlanner() {
   const taxAfterWithholding = Math.max(0, totalTaxOwed - withholding);
   const quarterlyPayment = taxAfterWithholding / 4;
 
-  const effectiveTaxRate = seIncome + otherIncome > 0 
-    ? (totalTaxOwed / (seIncome + otherIncome)) * 100 
-    : 0;
+  const effectiveTaxRate =
+    seIncome + otherIncome > 0
+      ? (totalTaxOwed / (seIncome + otherIncome)) * 100
+      : 0;
 
-  const formatCurrency = (val: number) => 
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+  const seShare = totalTaxOwed > 0 ? (totalSETax / totalTaxOwed) * 100 : 0;
 
-  const handleCopySchedule = () => {
+  const today = new Date();
+  const nextIdx = QUARTERS.findIndex(
+    (q) => new Date(q.iso + "T23:59:59") >= today
+  );
+
+  const formatCurrency = (val: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(val);
+
+  const handleCopySchedule = async () => {
     const summary = `2026 Quarterly Estimated Tax Plan:
 Total Estimated Annual Tax: ${formatCurrency(totalTaxOwed)}
 Self-Employment Tax: ${formatCurrency(totalSETax)}
@@ -55,172 +70,254 @@ Q1: April 15, 2026
 Q2: June 15, 2026
 Q3: September 15, 2026
 Q4: January 15, 2027`;
-    
-    navigator.clipboard.writeText(summary);
-    toast({
-      title: "Copied to clipboard",
-      description: "Quarterly payment schedule has been copied.",
-    });
+
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+      toast({
+        title: "Copied to clipboard",
+        description: "Quarterly payment schedule has been copied.",
+      });
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
-    <div className="space-y-8">
-      <div className="text-center max-w-2xl mx-auto mb-8">
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3">Plan your quarterly taxes</h2>
-        <p className="text-muted-foreground">
-          Freelancers don't have taxes withheld automatically. Estimate your total annual tax and 
-          see what you need to pay each quarter to avoid IRS penalties.
+    <section aria-labelledby="quarterly-planner-heading" className="space-y-8">
+      <div className="max-w-3xl">
+        <h2
+          id="quarterly-planner-heading"
+          className="text-2xl font-semibold tracking-tight mb-3"
+        >
+          Plan your quarterly taxes
+        </h2>
+        <p className="text-muted-foreground leading-relaxed">
+          Freelancers don&apos;t have taxes withheld automatically. Estimate
+          your total annual tax from your projected 2026 income and see what
+          to pay each quarter. Estimates and general information only, not
+          tax advice.
         </p>
       </div>
 
       <div className="grid md:grid-cols-12 gap-8 items-start">
         {/* Inputs */}
-        <div className="md:col-span-5 lg:col-span-6 space-y-6">
-          <Card className="shadow-sm border-border">
-            <CardHeader>
-              <CardTitle>Annual Projections</CardTitle>
-              <CardDescription>Enter your total expected 2026 income and status.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="se-income">Projected Annual SE Income (USD)</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-muted-foreground font-medium">$</span>
-                  <Input 
-                    id="se-income"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    className="pl-8 text-lg font-medium"
-                    placeholder="0.00"
-                    value={seIncomeInput}
-                    onChange={(e) => setSeIncomeInput(e.target.value)}
-                  />
-                </div>
+        <div className="md:col-span-5 lg:col-span-6 rounded-xl border border-border bg-card p-6">
+          <h3 className="font-semibold tracking-tight">Annual projections</h3>
+          <p className="text-sm text-muted-foreground mt-1 mb-6">
+            Enter your total expected 2026 income and filing status.
+          </p>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="se-income">Projected annual SE income (USD)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
+                  $
+                </span>
+                <Input
+                  id="se-income"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  className="pl-8 text-lg font-medium tabular-nums"
+                  placeholder="0.00"
+                  value={seIncomeInput}
+                  onChange={(e) => setSeIncomeInput(e.target.value)}
+                />
               </div>
+              <p className="text-xs text-muted-foreground">
+                Net self-employment profit for the year, after business
+                expenses.
+              </p>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="filing-status">Filing Status</Label>
-                <Select value={filingStatus} onValueChange={(val: FilingStatus) => setFilingStatus(val)}>
-                  <SelectTrigger id="filing-status">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="single">Single</SelectItem>
-                    <SelectItem value="mfj">Married Filing Jointly</SelectItem>
-                    <SelectItem value="mfs">Married Filing Separately</SelectItem>
-                    <SelectItem value="hoh">Head of Household</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="filing-status">Filing status</Label>
+              <Select value={filingStatus} onValueChange={(val: FilingStatus) => setFilingStatus(val)}>
+                <SelectTrigger id="filing-status">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="single">Single</SelectItem>
+                  <SelectItem value="mfj">Married Filing Jointly</SelectItem>
+                  <SelectItem value="mfs">Married Filing Separately</SelectItem>
+                  <SelectItem value="hoh">Head of Household</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="other-income">Other Income (W-2, Interest, etc.)</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-muted-foreground font-medium">$</span>
-                  <Input 
-                    id="other-income"
-                    type="number"
-                    min="0"
-                    className="pl-8"
-                    placeholder="0.00"
-                    value={otherIncomeInput}
-                    onChange={(e) => setOtherIncomeInput(e.target.value)}
-                  />
-                </div>
+            <div className="space-y-2">
+              <Label htmlFor="other-income">Other income (W-2, interest, etc.)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
+                  $
+                </span>
+                <Input
+                  id="other-income"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  className="pl-8 tabular-nums"
+                  placeholder="0.00"
+                  value={otherIncomeInput}
+                  onChange={(e) => setOtherIncomeInput(e.target.value)}
+                />
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="withholding">Federal Withholding Already Paid</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-muted-foreground font-medium">$</span>
-                  <Input 
-                    id="withholding"
-                    type="number"
-                    min="0"
-                    className="pl-8"
-                    placeholder="0.00"
-                    value={withholdingInput}
-                    onChange={(e) => setWithholdingInput(e.target.value)}
-                  />
-                </div>
+            <div className="space-y-2">
+              <Label htmlFor="withholding">Federal withholding already paid</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
+                  $
+                </span>
+                <Input
+                  id="withholding"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  className="pl-8 tabular-nums"
+                  placeholder="0.00"
+                  value={withholdingInput}
+                  onChange={(e) => setWithholdingInput(e.target.value)}
+                />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Output */}
         <div className="md:col-span-7 lg:col-span-6 space-y-6">
-          <Card className="shadow-lg border-primary/20 bg-card overflow-hidden">
-            <div className="bg-primary/5 px-6 py-8 border-b border-border/50 text-center">
-              <p className="text-sm font-medium text-muted-foreground mb-2 uppercase tracking-wider">Total Estimated Annual Tax</p>
-              <div className="text-5xl md:text-6xl font-bold tracking-tighter text-primary break-words">
-                {formatCurrency(totalTaxOwed)}
-              </div>
+          <div className="rounded-xl border border-border bg-card p-6">
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="font-semibold tracking-tight">
+                Total estimated annual tax
+              </h3>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                2026 figures
+              </span>
             </div>
-            
-            <CardContent className="p-6 space-y-4">
-              <div className="space-y-3">
-                <div className="flex justify-between items-center text-sm md:text-base">
-                  <span className="text-muted-foreground">Self-Employment Tax</span>
-                  <span className="font-medium">{formatCurrency(totalSETax)}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm md:text-base">
-                  <span className="text-muted-foreground">Federal Income Tax</span>
-                  <span className="font-medium">{formatCurrency(federalIncomeTax)}</span>
-                </div>
-                {withholding > 0 && (
-                  <div className="flex justify-between items-center text-sm md:text-base text-green-600 dark:text-green-400">
-                    <span>Less: Withholding Already Paid</span>
-                    <span>-{formatCurrency(withholding)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between items-center font-semibold pt-3 border-t border-border">
-                  <span>Total Owed After Withholding</span>
-                  <span>{formatCurrency(taxAfterWithholding)}</span>
-                </div>
-              </div>
+            <div
+              key={totalTaxOwed}
+              className="result-value inline-block text-4xl md:text-5xl font-semibold tracking-tight tabular-nums mt-3 px-1 -mx-1"
+            >
+              {formatCurrency(totalTaxOwed)}
+            </div>
+            <p className="text-sm text-muted-foreground tabular-nums mt-2">
+              Effective rate {effectiveTaxRate.toFixed(1)}% of entered income
+            </p>
 
-              <div className="pt-2 text-sm text-muted-foreground">
-                Effective Income Tax Rate: <span className="font-medium text-foreground">{effectiveTaxRate.toFixed(1)}%</span>
-              </div>
-            </CardContent>
-          </Card>
+            <div
+              aria-hidden="true"
+              className="mt-5 flex h-2 overflow-hidden rounded-sm bg-muted"
+            >
+              <div className="split-bar bg-primary" style={{ width: `${seShare}%` }} />
+              <div
+                className="split-bar bg-muted-foreground/50"
+                style={{ width: `${100 - seShare}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Darker part is self-employment tax; lighter part is federal
+              income tax.
+            </p>
 
-          {/* Quarterly Payments Schedule */}
+            <dl className="mt-5 divide-y divide-border border-y border-border text-sm tabular-nums">
+              <div className="result-row flex justify-between gap-4 py-3 px-2 -mx-2 rounded-md">
+                <dt className="text-muted-foreground">Self-employment tax</dt>
+                <dd className="font-medium">{formatCurrency(totalSETax)}</dd>
+              </div>
+              <div className="result-row flex justify-between gap-4 py-3 px-2 -mx-2 rounded-md">
+                <dt className="text-muted-foreground">Federal income tax</dt>
+                <dd className="font-medium">{formatCurrency(federalIncomeTax)}</dd>
+              </div>
+              {withholding > 0 && (
+                <div className="result-row flex justify-between gap-4 py-3 px-2 -mx-2 rounded-md">
+                  <dt className="text-muted-foreground">
+                    Less: withholding already paid
+                  </dt>
+                  <dd className="font-medium">-{formatCurrency(withholding)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-4 py-3 px-2 -mx-2 font-semibold">
+                <dt>Total owed after withholding</dt>
+                <dd>{formatCurrency(taxAfterWithholding)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Quarterly payments schedule */}
           <div>
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-primary" />
-              Quarterly Payments
+            <h3 className="text-lg font-semibold tracking-tight mb-3">
+              Quarterly payments
             </h3>
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                { term: "Q1", date: "April 15, 2026" },
-                { term: "Q2", date: "June 15, 2026" },
-                { term: "Q3", date: "Sept 15, 2026" },
-                { term: "Q4", date: "Jan 15, 2027" },
-              ].map((q) => (
-                <Card key={q.term} className="bg-muted/30 border-border/60">
-                  <CardContent className="p-4 flex flex-col items-center justify-center text-center space-y-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {q.term}: {q.date}
-                    </span>
-                    <span className="text-lg font-bold text-foreground">
+            <ol className="grid grid-cols-2 sm:grid-cols-4 border border-border rounded-lg overflow-hidden divide-x divide-border bg-card">
+              {QUARTERS.map((q, i) => {
+                const isNext = i === nextIdx;
+                const isPast = nextIdx === -1 || i < nextIdx;
+                return (
+                  <li
+                    key={q.term}
+                    aria-current={isNext ? "date" : undefined}
+                    className={`quarter-cell px-3 py-3 ${isNext ? "bg-primary/5" : ""} ${
+                      i >= 2 ? "border-t border-border sm:border-t-0" : ""
+                    } ${isPast && !isNext ? "opacity-60" : ""}`}
+                  >
+                    <div className="text-xs text-muted-foreground">
+                      {q.term} · {q.shortDate}
+                      {isNext ? (
+                        <span className="text-primary font-medium"> · next</span>
+                      ) : null}
+                    </div>
+                    <div className="font-medium tabular-nums mt-1">
                       {formatCurrency(quarterlyPayment)}
-                    </span>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
             <div className="mt-4 flex justify-end">
-              <Button variant="outline" onClick={handleCopySchedule} className="shadow-sm w-full sm:w-auto">
-                <Copy className="mr-2 h-4 w-4" />
-                Copy Schedule
+              <Button
+                variant="outline"
+                onClick={handleCopySchedule}
+                aria-live="polite"
+                className="w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {copied ? (
+                  <Check className="copied-check mr-2 h-4 w-4" />
+                ) : (
+                  <Copy className="mr-2 h-4 w-4" />
+                )}
+                <span className={copied ? "copied-label" : undefined}>
+                  {copied ? "Schedule copied" : "Copy schedule"}
+                </span>
               </Button>
             </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <div className="border-t border-border pt-5 space-y-2 text-sm text-muted-foreground leading-relaxed max-w-3xl">
+        <p>
+          <span className="font-medium text-foreground">Methodology:</span>{" "}
+          self-employment tax on 92.35% of entered SE profit, half of it
+          deducted before income tax, then federal income tax on the
+          remainder plus other income, minus the standard deduction for your
+          filing status. The amount owed after withholding is split into
+          four equal quarterly payments.
+        </p>
+        <p>
+          <span className="font-medium text-foreground">Assumptions:</span>{" "}
+          annual figures, standard deduction, no credits or itemized
+          deductions, and state and local taxes excluded. The Social
+          Security wage base is applied to self-employment earnings here;
+          W-2 wages entered as other income do not reduce it in this
+          planner. Equal quarterly payments may not match safe-harbor or
+          annualized-income requirements for uneven income.
+        </p>
+      </div>
+    </section>
   );
 }

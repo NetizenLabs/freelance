@@ -2,10 +2,10 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Calculator } from "lucide-react";
+import { Calculator, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Router, Switch, Route, Link, useLocation } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAnalytics } from "@/lib/analytics";
 
 function useScrollToTop() {
@@ -34,33 +34,113 @@ import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
+const TOOL_LINKS = [
+  { href: "/tools/1099-tax-calculator", label: "1099 calculator", short: "1099" },
+  { href: "/tools/w2-vs-1099-calculator", label: "W-2 vs 1099 calculator", short: "W-2 vs 1099" },
+  { href: "/tools/freelance-hourly-rate-calculator", label: "Freelance hourly rate calculator", short: "Hourly rate" },
+  { href: "/tools/upwork-fee-and-tax-calculator", label: "Upwork fee and tax calculator", short: "Upwork" },
+  { href: "/tools/fiverr-fee-and-tax-calculator", label: "Fiverr fee and tax calculator", short: "Fiverr" },
+];
+
+const NAV_LINKS = [
+  ...TOOL_LINKS.map((t) => ({ href: t.href, label: t.short })),
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
+];
+
+const NAV_LINK_CLASS =
+  "ledger-link hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm";
+const FOOTER_LINK_CLASS =
+  "ledger-link text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm";
+
 // Setup wouter base to handle nested deploy paths if needed
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
 function MainLayout() {
   useAnalytics();
   useScrollToTop();
+  const [location] = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
-      <header className="border-b border-border bg-background sticky top-0 z-50">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between max-w-5xl">
-          <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+      <header
+        data-scrolled={scrolled}
+        className="site-header border-b border-border bg-background sticky top-0 z-50"
+      >
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4 max-w-5xl">
+          <Link
+            href="/"
+            className="flex items-center gap-2 hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md shrink-0"
+          >
             <div className="bg-primary/10 p-2 rounded-lg text-primary">
               <Calculator className="h-5 w-5" />
             </div>
             <span className="font-semibold tracking-tight text-lg">Tax For Freelancers</span>
           </Link>
-          
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-            <Link href="/tools/1099-tax-calculator" className="hover:text-foreground transition-colors">1099 Calculator</Link>
-            <Link href="/tools/w2-vs-1099-calculator" className="hover:text-foreground transition-colors">W-2 vs 1099</Link>
-            <Link href="/tools/freelance-hourly-rate-calculator" className="hover:text-foreground transition-colors">Hourly rate</Link>
-            <Link href="/blog" className="hover:text-foreground transition-colors">Resources</Link>
+
+          {/* Desktop navigation: all five tools, blog, about */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-5 text-sm font-medium text-muted-foreground">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={location === link.href ? "page" : undefined}
+                className={`${NAV_LINK_CLASS} ${location === link.href ? "text-foreground" : ""}`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
-          <ThemeToggle />
+
+          <div className="flex items-center gap-1 shrink-0">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="lg:hidden inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile navigation */}
+        {menuOpen && (
+          <nav id="mobile-nav" aria-label="Mobile" className="mobile-nav lg:hidden border-t border-border bg-background">
+            <ul className="container mx-auto px-4 max-w-5xl py-2 divide-y divide-border">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={location === link.href ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={`ledger-row flex items-center justify-between py-3 px-2 -mx-2 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                      location === link.href ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
 
       <Switch>
@@ -81,9 +161,9 @@ function MainLayout() {
 
       <footer className="border-t border-border bg-muted/20 py-12 mt-auto">
         <div className="container mx-auto px-4 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-            <div className="space-y-4 text-center md:text-left">
-              <Link href="/" className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 mb-8">
+            <div className="space-y-4">
+              <Link href="/" className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md">
                 <div className="bg-primary/10 p-1.5 rounded-md text-primary">
                   <Calculator className="h-4 w-4" />
                 </div>
@@ -96,48 +176,58 @@ function MainLayout() {
                 © {new Date().getFullYear()} Tax For Freelancers
               </p>
             </div>
-            <div className="flex flex-row justify-center md:justify-end gap-12 text-sm flex-wrap">
+            <div className="flex flex-row gap-10 text-sm flex-wrap md:justify-end">
+              <div className="space-y-3">
+                <h4 className="font-semibold text-foreground">Tools</h4>
+                <ul className="space-y-2">
+                  {TOOL_LINKS.map((tool) => (
+                    <li key={tool.href}>
+                      <Link href={tool.href} className={FOOTER_LINK_CLASS}>{tool.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <div className="space-y-3">
                 <h4 className="font-semibold text-foreground">Pages</h4>
                 <ul className="space-y-2">
-                  <li><Link href="/about" className="text-muted-foreground hover:text-foreground transition-colors">About</Link></li>
-                  <li><Link href="/blog" className="text-muted-foreground hover:text-foreground transition-colors">Blog</Link></li>
-                  <li><Link href="/contact" className="text-muted-foreground hover:text-foreground transition-colors">Contact</Link></li>
+                  <li><Link href="/about" className={FOOTER_LINK_CLASS}>About</Link></li>
+                  <li><Link href="/blog" className={FOOTER_LINK_CLASS}>Blog</Link></li>
+                  <li><Link href="/contact" className={FOOTER_LINK_CLASS}>Contact</Link></li>
                 </ul>
               </div>
               <div className="space-y-3">
                 <h4 className="font-semibold text-foreground">Legal</h4>
                 <ul className="space-y-2">
-                  <li><Link href="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link></li>
-                  <li><Link href="/terms" className="text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link></li>
+                  <li><Link href="/privacy" className={FOOTER_LINK_CLASS}>Privacy Policy</Link></li>
+                  <li><Link href="/terms" className={FOOTER_LINK_CLASS}>Terms of Service</Link></li>
                 </ul>
               </div>
               <div className="space-y-3">
                 <h4 className="font-semibold text-foreground">Network</h4>
                 <ul className="space-y-2">
-                  <li><a href="https://wtkpro.site" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">WebToolkit Pro</a></li>
-                  <li><a href="https://tradeconvert.pro" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">TradeConvert</a></li>
-                  <li><a href="https://www.severancecalculator.xyz" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">Severance Pay</a></li>
-                  <li><a href="https://abusufyan.xyz" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">Abu Sufyan</a></li>
-                  <li><a href="https://netizenlabs.online" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">Netizen Labs</a></li>
-                  <li><a href="https://getstudynova.online" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">StudyNova</a></li>
-                  <li><a href="https://quranhub.xyz" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">QuranHub</a></li>
-                  <li><a href="https://slabreachcalculator.site" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">SLA Breach Calc</a></li>
+                  <li><a href="https://wtkpro.site" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>WebToolkit Pro</a></li>
+                  <li><a href="https://tradeconvert.pro" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>TradeConvert</a></li>
+                  <li><a href="https://www.severancecalculator.xyz" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>Severance Pay</a></li>
+                  <li><a href="https://abusufyan.xyz" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>Abu Sufyan</a></li>
+                  <li><a href="https://netizenlabs.online" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>Netizen Labs</a></li>
+                  <li><a href="https://getstudynova.online" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>StudyNova</a></li>
+                  <li><a href="https://quranhub.xyz" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>QuranHub</a></li>
+                  <li><a href="https://slabreachcalculator.site" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>SLA Breach Calc</a></li>
                 </ul>
               </div>
             </div>
           </div>
           
-          <div className="pt-8 border-t border-border text-center">
-            <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-3">
+          <div className="pt-8 border-t border-border">
+            <p className="text-xs text-muted-foreground max-w-3xl leading-relaxed mb-3">
               Design method adapted from{" "}
-              <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+              <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener noreferrer" className="ledger-link underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm">
                 unslop by Damir Sokolovsky
               </a>{" "}
               (CC BY 4.0).
             </p>
-            <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Disclaimer: This calculator provides estimated self-employment and federal income tax calculations for informational purposes only. It does not constitute professional tax advice. State and local taxes are not included. Please consult a certified public accountant (CPA) or qualified tax professional for advice specific to your situation.
+            <p className="text-xs text-muted-foreground max-w-3xl leading-relaxed">
+              Disclaimer: Estimates and general information only, not tax advice. State and local taxes are excluded unless a page says otherwise. Confirm your situation with a qualified tax professional before filing or making payment decisions.
             </p>
           </div>
         </div>

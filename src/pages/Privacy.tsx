@@ -1,38 +1,74 @@
 import React from "react";
 import { Layout } from "@/components/Layout";
 import { useSeo } from "@/lib/seo";
+import { Link } from "wouter";
 
 export default function Privacy() {
   useSeo({
     title: "Privacy Policy | Tax For Freelancers",
-    description: "How we handle your data and privacy."
+    description:
+      "Privacy Policy for Tax For Freelancers: calculators run in your browser, no account is required, and what analytics does and does not collect.",
+    path: "/privacy",
   });
 
   return (
-    <Layout title="Privacy Policy" description="Last updated: April 29, 2026">
-      <h2>What data we collect</h2>
+    <Layout title="Privacy Policy" description="Last updated: December 27, 2026">
+      <h2>Calculator inputs stay in your browser</h2>
       <p>
-        Tax For Freelancers is a fully client-side calculator. The numbers you enter — gross amounts, fee percentages, filing status, and income — are processed entirely in your browser and are never sent to our servers. We do not require accounts, and we do not store your tax inputs.
+        The calculators on Tax For Freelancers are client-side: the numbers
+        you enter — income, expenses, fee percentages, filing status and
+        similar inputs — are processed entirely in your browser. They are
+        not sent to our servers, not stored by us, and not attached to any
+        account, because the site has no accounts or sign-up. Closing or
+        reloading the page discards what you typed unless your own browser
+        restores it.
       </p>
 
-      <h2>Cookies and analytics</h2>
+      <h2>Analytics</h2>
       <p>
-        We may use anonymized analytics (such as Google Analytics) to understand how visitors use the site at an aggregate level — for example, which sections are most viewed and which devices are most common. These tools may set first- or third-party cookies. No personally identifying information is collected.
+        The site is set up to use Google Analytics to understand, in
+        aggregate, which pages are visited and which devices and browsers
+        visitors use. Analytics only loads when a measurement ID is
+        configured for the site; when it runs, it records page views (page
+        path, page title and URL) and standard technical information that
+        Google Analytics collects, and Google may set cookies for that
+        purpose. Calculator inputs are never sent to analytics. You can
+        block or clear these cookies in your browser settings, or use
+        Google&apos;s analytics opt-out tools, without affecting the
+        calculators.
       </p>
 
-      <h2>Advertising</h2>
+      <h2>Cookies</h2>
       <p>
-        This site may display advertisements served by Google AdSense or other ad networks. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this and other websites. You can opt out of personalized advertising by visiting Google's Ads Settings or aboutads.info.
+        Apart from any analytics cookies described above, the site does not
+        set cookies to track you across other websites.
       </p>
 
-      <h2>Your rights</h2>
+      <h2>External links</h2>
       <p>
-        Because we do not collect personal information directly, there is nothing for us to delete on your behalf. To clear analytics or ad cookies, use your browser's privacy settings or the opt-out links above.
+        Pages link to external sites — IRS documents, platform terms, and
+        other Netizen Labs sites among them. Those sites have their own
+        privacy policies, and this policy does not cover what they collect
+        when you visit them.
       </p>
 
-      <h2>Contact</h2>
+      <h2>Changes to this policy</h2>
       <p>
-        For questions about this policy, please reach out via the contact channel listed on this site.
+        If what the site collects changes — for example if advertising,
+        accounts or a newsletter are ever added — this Privacy Policy will
+        be updated to describe it before or when that change goes live, and
+        the date at the top of this page will change. The date only changes
+        on a substantive edit.
+      </p>
+
+      <h2>Your rights and contact</h2>
+      <p>
+        Because we do not collect your calculator inputs or require
+        accounts, there is no personal profile held by us to access, correct
+        or delete. To clear analytics cookies, use your browser&apos;s
+        privacy settings. For questions about this Privacy Policy, reach
+        out via the <Link href="/contact">Contact page</Link>. See also the{" "}
+        <Link href="/terms">Terms of Service</Link>.
       </p>
     </Layout>
   );
