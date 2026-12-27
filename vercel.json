@@ -91,6 +91,10 @@
     {
       "source": "/blog/safe-harbor-rules-high-income-freelancers-2026",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/january-15-2027-quarterly-tax-payment",
+      "destination": "/index.html"
     }
   ],
   "headers": [

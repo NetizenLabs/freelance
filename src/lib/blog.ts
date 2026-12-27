@@ -419,6 +419,20 @@ export const POSTS: BlogPost[] = [
       { type: "h2", text: "What Happens If You Miss It?" },
       { type: "p", text: "If you fail to meet the safe harbor requirements, the IRS will calculate an underpayment penalty based on how much you underpaid and how long the payment was overdue. The penalty is essentially an interest charge on the underpaid amount, and the rate fluctuates based on the federal short-term rate." }
     ]
+  },
+  {
+    slug: "january-15-2027-quarterly-tax-payment",
+    title: "January 15, 2027 Quarterly Tax Payment (Q4 2026)",
+    description: "The Q4 2026 estimated tax payment is due Friday, January 15, 2027. Who must pay, who can skip by filing by February 1, and safe-harbor catch-up examples.",
+    category: "Quarterly estimated taxes",
+    publishedAt: "2026-12-27",
+    readTime: 6,
+    content: [
+      { type: "p", text: "The fourth-quarter 2026 estimated tax payment is due Friday, January 15, 2027, covering income earned from September 1 through December 31, 2026. If you file your 2026 return by February 1, 2027 and pay the full balance, you can skip this payment entirely." },
+      { type: "h2", text: "Who must pay" },
+      { type: "p", text: "You generally must pay if you expect to owe at least $1,000 after withholding and credits, and your prepayments will be less than the smaller of 90% of your 2026 tax or 100% of your 2025 tax (110% if 2025 AGI was over $150,000)." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 

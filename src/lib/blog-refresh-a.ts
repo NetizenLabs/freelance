@@ -224,9 +224,9 @@ export const REFRESH_A: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "january-15-2027-quarterly-tax-payment",
       "safe-harbor-rules-high-income-freelancers-2026",
       "quarterly-estimated-taxes-california-2026",
-      "self-employment-tax-explained-2026",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
     sources: [
@@ -461,9 +461,9 @@ export const REFRESH_A: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "january-15-2027-quarterly-tax-payment",
       "how-to-pay-quarterly-taxes-texas",
       "quarterly-estimated-taxes-california-2026",
-      "track-business-expenses-freelancer",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
     sources: [
