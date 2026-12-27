@@ -17,26 +17,182 @@ function useScrollToTop() {
 // Homepage stays in the initial bundle; every other route (tools,
 // blog data, statics) is code-split so first load ships far less JS.
 import LandingPage from "@/pages/LandingPage";
-const Generic1099ToolLayout = lazy(() => import("@/components/tools/layouts/Generic1099ToolLayout"));
-const UpworkToolLayout = lazy(() => import("@/components/tools/layouts/UpworkToolLayout"));
-const FiverrToolLayout = lazy(() => import("@/components/tools/layouts/FiverrToolLayout"));
-const RateCalculator = lazy(() => import("@/pages/tools/RateCalculator"));
-const W2vs1099 = lazy(() => import("@/pages/tools/W2vs1099"));
-const About = lazy(() => import("@/pages/About"));
-const Terms = lazy(() => import("@/pages/Terms"));
-const Contact = lazy(() => import("@/pages/Contact"));
-const Privacy = lazy(() => import("@/pages/Privacy"));
-const Blog = lazy(() => import("@/pages/Blog"));
-const BlogPost = lazy(() => import("@/pages/BlogPost"));
+
+// Route loaders shared by React.lazy and prefetching, so a chunk fetched
+// on nav hover/focus or idle is the same chunk the route renders from.
+const ROUTE_LOADERS: Record<string, () => Promise<{ default: React.ComponentType }>> = {
+  "/tools/1099-tax-calculator": () => import("@/components/tools/layouts/Generic1099ToolLayout"),
+  "/tools/upwork-fee-and-tax-calculator": () => import("@/components/tools/layouts/UpworkToolLayout"),
+  "/tools/fiverr-fee-and-tax-calculator": () => import("@/components/tools/layouts/FiverrToolLayout"),
+  "/tools/freelance-hourly-rate-calculator": () => import("@/pages/tools/RateCalculator"),
+  "/tools/w2-vs-1099-calculator": () => import("@/pages/tools/W2vs1099"),
+  "/about": () => import("@/pages/About"),
+  "/terms": () => import("@/pages/Terms"),
+  "/contact": () => import("@/pages/Contact"),
+  "/privacy": () => import("@/pages/Privacy"),
+  "/blog": () => import("@/pages/Blog"),
+  "/blog-post": () => import("@/pages/BlogPost"),
+};
+
+const Generic1099ToolLayout = lazy(ROUTE_LOADERS["/tools/1099-tax-calculator"]);
+const UpworkToolLayout = lazy(ROUTE_LOADERS["/tools/upwork-fee-and-tax-calculator"]);
+const FiverrToolLayout = lazy(ROUTE_LOADERS["/tools/fiverr-fee-and-tax-calculator"]);
+const RateCalculator = lazy(ROUTE_LOADERS["/tools/freelance-hourly-rate-calculator"]);
+const W2vs1099 = lazy(ROUTE_LOADERS["/tools/w2-vs-1099-calculator"]);
+const About = lazy(ROUTE_LOADERS["/about"]);
+const Terms = lazy(ROUTE_LOADERS["/terms"]);
+const Contact = lazy(ROUTE_LOADERS["/contact"]);
+const Privacy = lazy(ROUTE_LOADERS["/privacy"]);
+const Blog = lazy(ROUTE_LOADERS["/blog"]);
+const BlogPost = lazy(ROUTE_LOADERS["/blog-post"]);
 const NotFound = lazy(() => import("@/pages/not-found"));
 const Toaster = lazy(() =>
   import("@/components/ui/toaster").then((m) => ({ default: m.Toaster }))
 );
 
+const prefetched = new Set<string>();
+function prefetchRoute(href: string) {
+  const key = href.startsWith("/blog/") ? "/blog-post" : href;
+  const loader = ROUTE_LOADERS[key];
+  if (!loader || prefetched.has(key)) return;
+  prefetched.add(key);
+  loader().catch(() => prefetched.delete(key));
+}
+
+// After first paint, warm the remaining route chunks during idle time so
+// inner navigation is instant. Skipped on data-saver / slow connections;
+// does not add to the initial bundle.
+function useIdlePrefetch() {
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+    const idle = window.requestIdleCallback?.bind(window)
+      ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    const handle = idle(() => {
+      Object.keys(ROUTE_LOADERS).forEach((href, i) => {
+        window.setTimeout(() => prefetchRoute(href), i * 150);
+      });
+    });
+    return () => window.cancelIdleCallback?.(handle as number);
+  }, []);
+}
+
+function Skel({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={`rounded bg-muted motion-safe:animate-pulse ${className}`} />;
+}
+
+// Ledger skeleton shaped like the page it stands in for, tall enough that
+// the footer stays below the fold until real content swaps in — no
+// centered "Loading…" with the footer jumping down the page.
 function RouteFallback() {
+  const [location] = useLocation();
+  const isTool = location.startsWith("/tools/");
+  const isBlogIndex = location === "/blog";
+  const isBlogPost = location.startsWith("/blog/");
+
   return (
-    <main className="flex-1 container mx-auto px-4 py-14 max-w-5xl w-full min-h-[60vh]" aria-busy="true">
-      <p className="text-muted-foreground">Loading…</p>
+    <main
+      className="flex-1 container mx-auto px-4 py-10 sm:py-14 max-w-5xl w-full min-h-[calc(100dvh-4rem)]"
+      aria-busy="true"
+      aria-label="Loading page"
+      role="status"
+    >
+      <span className="sr-only">Loading page…</span>
+      {/* Breadcrumb + eyebrow + title + intro, matching inner pages */}
+      <Skel className="h-4 w-40 mb-8" />
+      <Skel className="h-3 w-28 mb-4" />
+      <Skel className="h-10 w-3/4 max-w-xl mb-3" />
+      <Skel className="h-10 w-1/2 max-w-md mb-6" />
+      <Skel className="h-4 w-full max-w-2xl mb-2" />
+      <Skel className="h-4 w-5/6 max-w-xl mb-10" />
+
+      {isTool && (
+        <>
+          {/* Calculator panel: inputs left, ledger results right */}
+          <div className="rounded-xl border border-border bg-card p-5 sm:p-7 mb-12">
+            <div className="grid gap-8 md:grid-cols-2">
+              <div className="space-y-5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="space-y-2">
+                    <Skel className="h-3 w-32" />
+                    <Skel className="h-11 w-full" />
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-4">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="flex items-center justify-between gap-6 border-b border-border pb-3">
+                    <Skel className="h-4 w-36" />
+                    <Skel className="h-4 w-20" />
+                  </div>
+                ))}
+                <Skel className="h-12 w-full" />
+              </div>
+            </div>
+          </div>
+          {/* Method / worked example / FAQ rows below the panel */}
+          <Skel className="h-6 w-56 mb-5" />
+          <div className="grid gap-8 sm:grid-cols-3 mb-12">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skel className="h-4 w-24" />
+                <Skel className="h-4 w-full" />
+                <Skel className="h-4 w-5/6" />
+                <Skel className="h-4 w-4/6" />
+              </div>
+            ))}
+          </div>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="border-t border-border py-5">
+              <Skel className="h-5 w-2/3 max-w-lg" />
+            </div>
+          ))}
+        </>
+      )}
+
+      {isBlogIndex && (
+        <div>
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i} className="border-t border-border py-6 space-y-2">
+              <Skel className="h-3 w-24" />
+              <Skel className="h-6 w-3/4 max-w-xl" />
+              <Skel className="h-4 w-full max-w-2xl" />
+              <Skel className="h-3 w-36" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {isBlogPost && (
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="space-y-3 max-w-2xl">
+            <Skel className="h-4 w-64 mb-8" />
+            {Array.from({ length: 4 }).map((_, s) => (
+              <div key={s} className="space-y-3 pb-8">
+                <Skel className="h-7 w-2/3 max-w-md mb-4" />
+                <Skel className="h-4 w-full" />
+                <Skel className="h-4 w-full" />
+                <Skel className="h-4 w-11/12" />
+                <Skel className="h-4 w-4/5" />
+              </div>
+            ))}
+          </div>
+          <div className="hidden lg:block space-y-3">
+            <Skel className="h-3 w-24 mb-4" />
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skel key={i} className="h-4 w-40" />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!isTool && !isBlogIndex && !isBlogPost && (
+        <div className="space-y-3 max-w-2xl">
+          {Array.from({ length: 14 }).map((_, i) => (
+            <Skel key={i} className={`h-4 ${i % 4 === 3 ? "w-3/5" : "w-full"}`} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
@@ -66,6 +222,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 function MainLayout() {
   useAnalytics();
   useScrollToTop();
+  useIdlePrefetch();
   const [location] = useLocation();
   const isNavActive = (href: string) =>
     location === href || (href === "/blog" && location.startsWith("/blog/"));
@@ -106,6 +263,8 @@ function MainLayout() {
               <Link
                 key={link.href}
                 href={link.href}
+                onMouseEnter={() => prefetchRoute(link.href)}
+                onFocus={() => prefetchRoute(link.href)}
                 aria-current={isNavActive(link.href) ? "page" : undefined}
                 className={`${NAV_LINK_CLASS} ${isNavActive(link.href) ? "text-foreground font-semibold" : ""}`}
               >
@@ -137,6 +296,8 @@ function MainLayout() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    onMouseEnter={() => prefetchRoute(link.href)}
+                    onFocus={() => prefetchRoute(link.href)}
                     aria-current={isNavActive(link.href) ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={`ledger-row flex items-center justify-between py-3 px-2 -mx-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
@@ -192,7 +353,7 @@ function MainLayout() {
                 <ul className="space-y-2">
                   {TOOL_LINKS.map((tool) => (
                     <li key={tool.href}>
-                      <Link href={tool.href} className={FOOTER_LINK_CLASS}>{tool.label}</Link>
+                      <Link href={tool.href} onMouseEnter={() => prefetchRoute(tool.href)} onFocus={() => prefetchRoute(tool.href)} className={FOOTER_LINK_CLASS}>{tool.label}</Link>
                     </li>
                   ))}
                 </ul>
@@ -200,16 +361,16 @@ function MainLayout() {
               <div className="min-w-0 space-y-3">
                 <h4 className="font-semibold text-foreground">Pages</h4>
                 <ul className="space-y-2">
-                  <li><Link href="/about" className={FOOTER_LINK_CLASS}>About</Link></li>
-                  <li><Link href="/blog" className={FOOTER_LINK_CLASS}>Blog</Link></li>
-                  <li><Link href="/contact" className={FOOTER_LINK_CLASS}>Contact</Link></li>
+                  <li><Link href="/about" onMouseEnter={() => prefetchRoute("/about")} onFocus={() => prefetchRoute("/about")} className={FOOTER_LINK_CLASS}>About</Link></li>
+                  <li><Link href="/blog" onMouseEnter={() => prefetchRoute("/blog")} onFocus={() => prefetchRoute("/blog")} className={FOOTER_LINK_CLASS}>Blog</Link></li>
+                  <li><Link href="/contact" onMouseEnter={() => prefetchRoute("/contact")} onFocus={() => prefetchRoute("/contact")} className={FOOTER_LINK_CLASS}>Contact</Link></li>
                 </ul>
               </div>
               <div className="min-w-0 space-y-3">
                 <h4 className="font-semibold text-foreground">Legal</h4>
                 <ul className="space-y-2">
-                  <li><Link href="/privacy" className={FOOTER_LINK_CLASS}>Privacy Policy</Link></li>
-                  <li><Link href="/terms" className={FOOTER_LINK_CLASS}>Terms of Service</Link></li>
+                  <li><Link href="/privacy" onMouseEnter={() => prefetchRoute("/privacy")} onFocus={() => prefetchRoute("/privacy")} className={FOOTER_LINK_CLASS}>Privacy Policy</Link></li>
+                  <li><Link href="/terms" onMouseEnter={() => prefetchRoute("/terms")} onFocus={() => prefetchRoute("/terms")} className={FOOTER_LINK_CLASS}>Terms of Service</Link></li>
                 </ul>
               </div>
               <div className="min-w-0 space-y-3">
