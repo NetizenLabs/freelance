@@ -56,31 +56,54 @@ const QUARTERLY_FAQ: Faq = {
   a: "April 15, June 15 and September 15, 2026, and January 15, 2027. You generally avoid an underpayment penalty by prepaying the smaller of 90% of your 2026 tax or 100% of your 2025 tax (110% if your 2025 adjusted gross income was over $150,000), split across the four due dates.",
 };
 
+const MISC_FAQ: Faq = {
+  q: "Is a 1099-MISC taxed differently from a 1099-NEC?",
+  a: "No. Since 2020, nonemployee compensation is reported on Form 1099-NEC \u2014 for 2026 payments the reporting threshold is $2,000 or more, up from $600 \u2014 and Form 1099-MISC now covers other payments such as rent and royalties. Whichever form you receive, the tax is the same: self-employment tax of 15.3% on 92.35% of net profit, plus federal income tax. Income is taxable whether or not a form arrives.",
+};
+
+const TEXAS_FAQ: Faq = {
+  q: "Do Texas freelancers pay state income tax on 1099 income?",
+  a: "No. Texas has no state income tax, so a Texas freelancer owes federal income tax and self-employment tax only. The four federal quarterly estimated-tax due dates still apply.",
+};
+
+const SET_ASIDE_FAQ: Faq = {
+  q: "How much should I set aside from each 1099 payment?",
+  a: "Until you know your tax bracket, setting aside roughly 25–30% of net profit is a common rule of thumb. On $60,000 of net profit, self-employment tax alone is $8,477.73 (about 14.13%), and federal income tax comes on top of that.",
+};
+
 const ROUTES: SeoRoute[] = [
   {
     path: "/",
     title: "Freelance Tax Calculator 2026 — Net Income After Tax | Tax For Freelancers",
     description:
       "Free freelance tax calculator: estimate 2026 self-employment tax (15.3% on 92.35% of profit), income tax, Upwork/Fiverr fees and your true take-home pay.",
-    h1: "Freelance Tax Calculator — Your Net Income After Tax",
+    h1: "Work out what to set aside for freelance tax",
     lead: "How much tax do freelancers pay? In 2026, self-employment tax alone is 15.3% of 92.35% of your net profit — about 14.13% of profit below the Social Security wage base — plus federal (and possibly state) income tax on top.",
     body: [
-      "Worked example: on $60,000 of net freelance profit, SE tax is $60,000 × 92.35% × 15.3% = $8,477.73. Income tax is then figured on profit minus half of SE tax and your other deductions.",
-      "Use the calculators below for 1099 income, W-2 vs 1099 comparisons, hourly-rate planning, and Upwork/Fiverr fee-plus-tax estimates.",
+      "On $60,000 of net freelance profit, self-employment tax is $8,477.73. Income tax is then figured on profit minus half of that tax and your other deductions.",
+      "The 1099 tax rate for self-employment tax is 15.3% of 92.35% of your net profit — about 14.13% of profit below the 2026 Social Security wage base of $184,500 — plus federal income tax on top.",
+      "How much tax on 1099 income, by net profit: $1,000 → $141.30; $5,000 → $706.48; $10,000 → $1,412.96; $25,000 → $3,532.39; $50,000 → $7,064.78; $60,000 → $8,477.73; $100,000 → $14,129.55 of self-employment tax, before income tax. Setting aside 25–30% of net profit is a common rule of thumb until you know your bracket.",
+      "1099 estimated tax is prepaid four times a year: April 15, June 15 and September 15, 2026, and January 15, 2027, with a safe harbor of the smaller of 90% of 2026 tax or 100% of 2025 tax (110% if 2025 AGI was over $150,000).",
+      "Texas has no state income tax, so a Texas freelancer owes federal income tax and self-employment tax only.",
+      "Five calculators: 1099 tax, W-2 vs 1099, freelance hourly rate, Upwork fee and tax, and Fiverr fee and tax.",
     ],
-    faqs: [SE_FAQ, QUARTERLY_FAQ],
+    faqs: [SE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ],
   },
   {
     path: "/tools/1099-tax-calculator",
     title: "1099 Tax Calculator 2026 — Self-Employment Tax on 1099 Income",
     description:
       "Estimate tax on 1099 income: 15.3% self-employment tax on 92.35% of net profit (2026 Social Security wage base $184,500), plus income tax and quarterly payments.",
-    h1: "1099 Tax Calculator",
+    h1: "1099 tax calculator",
     lead: "1099 income has no withholding, so you owe both income tax and self-employment tax: 15.3% of 92.35% of net profit in 2026, with the 12.4% Social Security part capped at $184,500 of combined earnings.",
     body: [
-      "Worked example: $5,000 of net 1099 profit → $5,000 × 92.35% × 15.3% = $706.48 of SE tax, before income tax. Setting aside roughly 25–30% of each payment is a common rule of thumb until you know your bracket.",
+      "The 1099 tax rate for self-employment tax is 15.3% of 92.35% of your net profit — about 14.13% of profit below the 2026 Social Security wage base of $184,500 — plus federal income tax on top. Half of the self-employment tax is deductible when you figure adjusted gross income.",
+      "How much tax on 1099 income, by net profit: $1,000 → $141.30; $5,000 → $706.48; $10,000 → $1,412.96; $25,000 → $3,532.39; $50,000 → $7,064.78; $60,000 → $8,477.73; $100,000 → $14,129.55 of self-employment tax, before income tax. Setting aside 25–30% of net profit is a common rule of thumb until you know your bracket.",
+      "1099 estimated tax is prepaid four times a year: April 15, June 15 and September 15, 2026, and January 15, 2027, with a safe harbor of the smaller of 90% of 2026 tax or 100% of 2025 tax (110% if 2025 AGI was over $150,000).",
+      "Texas has no state income tax, so a Texas freelancer owes federal income tax and self-employment tax only.",
+      "Form 1099-NEC reports nonemployee compensation \u2014 for 2026 payments the reporting threshold is $2,000 or more, up from $600 \u2014 while Form 1099-MISC now covers other payments such as rent and royalties. The tax rate does not change with the form, and income is taxable whether or not a form arrives.",
     ],
-    faqs: [SE_FAQ, QUARTERLY_FAQ],
+    faqs: [SE_FAQ, SET_ASIDE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ],
   },
   {
     path: "/tools/w2-vs-1099-calculator",

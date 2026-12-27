@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Copy, FileText } from "lucide-react";
+import { Copy } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -9,6 +9,13 @@ import { useToast } from "@/hooks/use-toast";
 import QuarterlyPlanner from "@/components/QuarterlyPlanner";
 import { useSeo, useJsonLd, absoluteUrl } from "@/lib/seo";
 import { calculateFederalIncomeTax, FilingStatus, STANDARD_DEDUCTION } from "@/lib/tax-brackets";
+import {
+  TOOL_1099_FAQS,
+  EstimatedTaxSection,
+  FaqSection,
+  RateAndTableSection,
+  TexasNote,
+} from "@/components/TaxEnrichment";
 
 const SS_TAX_RATE = 0.124;
 const MEDICARE_TAX_RATE = 0.029;
@@ -17,8 +24,8 @@ const SE_MULTIPLIER = 0.9235;
 
 export default function Generic1099ToolLayout() {
   useSeo({
-    title: "1099 Tax Calculator 2026 | Self-Employment Taxes",
-    description: "Free 1099 tax calculator for independent contractors. Estimate your 2026 self-employment taxes, Social Security, Medicare, and federal income tax.",
+    title: "1099 Tax Calculator 2026 — Self-Employment Tax on 1099 Income",
+    description: "Estimate tax on 1099 income: 15.3% self-employment tax on 92.35% of net profit (2026 Social Security wage base $184,500), plus income tax and quarterly payments.",
     path: "/tools/1099-tax-calculator"
   });
 
@@ -32,6 +39,7 @@ export default function Generic1099ToolLayout() {
       "operatingSystem": "Web",
       "description": "Calculate your 1099 independent contractor taxes for 2026."
     }
+    // FAQPage schema is emitted by the prerender with identical visible FAQ text.
   ]);
 
   const { toast } = useToast();
@@ -79,14 +87,14 @@ export default function Generic1099ToolLayout() {
 
   return (
     <main className="flex-1 container mx-auto px-4 py-10 max-w-4xl">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="bg-primary p-3 rounded-xl text-primary-foreground shadow-lg">
-          <FileText className="h-8 w-8" />
-        </div>
-        <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">1099 Independent Contractor Calculator</h1>
-          <p className="text-muted-foreground mt-1">Estimate your 2026 Form 1099-NEC tax liability.</p>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">1099 tax calculator</h1>
+        <p className="text-muted-foreground mt-2 max-w-3xl leading-relaxed">
+          1099 income has no withholding, so you owe both income tax and
+          self-employment tax: 15.3% of 92.35% of net profit in 2026, with
+          the 12.4% Social Security part capped at $184,500 of combined
+          earnings. Enter your income and expenses to estimate both.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
@@ -131,29 +139,29 @@ export default function Generic1099ToolLayout() {
         </Card>
       </div>
 
-      <Card className="bg-primary text-primary-foreground mb-12 shadow-xl border-none">
+      <Card className="mb-12 border-border">
         <CardContent className="p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-8">
           <div>
-            <h3 className="text-primary-foreground/80 font-medium uppercase tracking-widest text-sm mb-2">Estimated Take-Home</h3>
-            <div className="text-5xl md:text-6xl font-black">{formatCurrency(finalTakeHome)}</div>
+            <h3 className="text-muted-foreground font-medium text-sm mb-2">Estimated take-home</h3>
+            <div className="text-5xl md:text-6xl font-semibold tracking-tight tabular-nums">{formatCurrency(finalTakeHome)}</div>
           </div>
           <div className="space-y-2 text-right">
-            <div className="flex justify-end gap-4 text-primary-foreground/90">
+            <div className="flex justify-end gap-4 text-muted-foreground">
               <span>SE Tax:</span>
               <span className="font-semibold">{formatCurrency(seTax)}</span>
             </div>
-            <div className="flex justify-end gap-4 text-primary-foreground/90">
+            <div className="flex justify-end gap-4 text-muted-foreground">
               <span>Federal Tax:</span>
               <span className="font-semibold">{formatCurrency(federalIncomeTax)}</span>
             </div>
-            <div className="flex justify-end gap-4 text-primary-foreground/90 border-t border-primary-foreground/20 pt-2 mt-2">
+            <div className="flex justify-end gap-4 text-muted-foreground border-t border-border pt-2 mt-2">
               <span>Total Tax:</span>
               <span className="font-semibold">{formatCurrency(totalTax)}</span>
             </div>
           </div>
         </CardContent>
-        <CardFooter className="bg-primary-foreground/10 p-4 flex justify-between items-center">
-          <span className="text-sm font-medium">Effective Rate: {effectiveTaxRate.toFixed(1)}%</span>
+        <CardFooter className="bg-muted/40 p-4 flex justify-between items-center">
+          <span className="text-sm font-medium tabular-nums">Effective rate: {effectiveTaxRate.toFixed(1)}%</span>
           <Button variant="secondary" onClick={handleCopySummary} className="active:scale-[0.97] transition-transform duration-150 ease-out">
             <Copy className="mr-2 h-4 w-4" /> Copy
           </Button>
@@ -164,12 +172,26 @@ export default function Generic1099ToolLayout() {
         <QuarterlyPlanner />
       </div>
 
-      <section className="prose prose-gray dark:prose-invert max-w-none">
-        <blockquote itemScope itemType="https://schema.org/DefinedTerm" className="border-l-4 border-primary pl-4 bg-muted/10 p-4">
-          <strong itemProp="name">Form 1099-NEC:</strong> 
-          <span itemProp="description"> Nonemployee Compensation form used by the IRS to report payments of $600 or more to independent contractors. Recipients are responsible for calculating and paying their own self-employment taxes.</span>
-        </blockquote>
+      <RateAndTableSection />
+      <EstimatedTaxSection />
+      <TexasNote />
+      <section aria-labelledby="form-heading" className="py-12 border-t border-border">
+        <h2 id="form-heading" className="text-2xl font-semibold tracking-tight mb-4">Form 1099-NEC and 1099-MISC</h2>
+        <p className="text-muted-foreground leading-relaxed max-w-3xl">
+          Form 1099-NEC reports nonemployee compensation paid to independent
+          contractors — for 2026 payments the reporting threshold is $2,000
+          or more, up from $600. Form 1099-MISC now covers other
+          payments such as rent and royalties. Whichever form you receive,
+          you are responsible for calculating and paying your own
+          self-employment and income tax — the rate does not change with the
+          form. See{" "}
+          <a href="/blog/1099-nec-vs-1099-k-2026" className="text-primary underline underline-offset-4 hover:opacity-80">
+            1099-NEC vs 1099-K: what freelancers need to know
+          </a>
+          .
+        </p>
       </section>
+      <FaqSection faqs={TOOL_1099_FAQS} />
     </main>
   );
 }

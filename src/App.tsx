@@ -56,6 +56,7 @@ function MainLayout() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
             <Link href="/tools/1099-tax-calculator" className="hover:text-foreground transition-colors">1099 Calculator</Link>
             <Link href="/tools/w2-vs-1099-calculator" className="hover:text-foreground transition-colors">W-2 vs 1099</Link>
+            <Link href="/tools/freelance-hourly-rate-calculator" className="hover:text-foreground transition-colors">Hourly rate</Link>
             <Link href="/blog" className="hover:text-foreground transition-colors">Resources</Link>
           </nav>
           <ThemeToggle />
@@ -89,7 +90,7 @@ function MainLayout() {
                 <span className="font-semibold tracking-tight">Tax For Freelancers</span>
               </Link>
               <p className="text-sm text-muted-foreground">
-                Know exactly what you take home.
+                Free calculators for US freelance tax: 1099 income, quarterly payments and take-home pay.
               </p>
               <p className="text-sm text-muted-foreground">
                 © {new Date().getFullYear()} Tax For Freelancers
@@ -128,6 +129,13 @@ function MainLayout() {
           </div>
           
           <div className="pt-8 border-t border-border text-center">
+            <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-3">
+              Design method adapted from{" "}
+              <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+                unslop by Damir Sokolovsky
+              </a>{" "}
+              (CC BY 4.0).
+            </p>
             <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               Disclaimer: This calculator provides estimated self-employment and federal income tax calculations for informational purposes only. It does not constitute professional tax advice. State and local taxes are not included. Please consult a certified public accountant (CPA) or qualified tax professional for advice specific to your situation.
             </p>
