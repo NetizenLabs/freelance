@@ -68,7 +68,7 @@ export default function SeTaxPanel() {
           min="0"
           value={profitInput}
           onChange={(e) => setProfitInput(e.target.value)}
-          className="pl-7 tabular-nums"
+          className="pl-7 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
       </div>
       <div className="flex flex-wrap gap-2 mb-6" aria-label="Preset profit amounts">
@@ -78,7 +78,7 @@ export default function SeTaxPanel() {
             type="button"
             onClick={() => setProfitInput(String(p))}
             aria-pressed={profit === p}
-            className={`rounded-md border px-3 py-1.5 text-sm tabular-nums transition-colors ${
+            className={`preset-chip rounded-md border px-3 py-1.5 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
               profit === p
                 ? "border-primary bg-primary/10 text-foreground font-medium"
                 : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -90,15 +90,15 @@ export default function SeTaxPanel() {
       </div>
 
       <dl className="space-y-2 text-sm tabular-nums">
-        <div className="flex justify-between gap-4">
+        <div className="result-row flex justify-between gap-4 px-2 -mx-2 py-1 rounded-md">
           <dt className="text-muted-foreground">Taxable earnings (92.35%)</dt>
           <dd>{money(taxable)}</dd>
         </div>
-        <div className="flex justify-between gap-4">
+        <div className="result-row flex justify-between gap-4 px-2 -mx-2 py-1 rounded-md">
           <dt className="text-muted-foreground">Social Security (12.4%)</dt>
           <dd>{money(ssTax)}</dd>
         </div>
-        <div className="flex justify-between gap-4">
+        <div className="result-row flex justify-between gap-4 px-2 -mx-2 py-1 rounded-md">
           <dt className="text-muted-foreground">Medicare (2.9%)</dt>
           <dd>{money(medicareTax)}</dd>
         </div>
@@ -108,8 +108,8 @@ export default function SeTaxPanel() {
         aria-hidden="true"
         className="mt-4 flex h-2 overflow-hidden rounded-sm bg-muted"
       >
-        <div className="bg-primary" style={{ width: `${ssShare}%` }} />
-        <div className="bg-muted-foreground/50" style={{ width: `${100 - ssShare}%` }} />
+        <div className="split-bar bg-primary" style={{ width: `${ssShare}%` }} />
+        <div className="split-bar bg-muted-foreground/50" style={{ width: `${100 - ssShare}%` }} />
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
         Social Security part is capped at the $184,500 wage base; Medicare is
@@ -119,7 +119,10 @@ export default function SeTaxPanel() {
       <div className="mt-6 border-t border-border pt-5 flex items-end justify-between gap-4">
         <div>
           <div className="text-sm text-muted-foreground">Self-employment tax</div>
-          <div className="text-4xl font-semibold tracking-tight tabular-nums">
+          <div
+            key={seTax}
+            className="result-value inline-block text-4xl font-semibold tracking-tight tabular-nums px-1 -mx-1"
+          >
             {money(seTax)}
           </div>
           <div className="text-sm text-muted-foreground tabular-nums mt-1">
@@ -130,10 +133,16 @@ export default function SeTaxPanel() {
         <button
           type="button"
           onClick={copySchedule}
-          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/60 active:scale-[0.97]"
+          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/60 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? "Schedule copied" : "Copy schedule"}
+          {copied ? (
+            <Check className="copied-check h-4 w-4" />
+          ) : (
+            <Copy className="h-4 w-4" />
+          )}
+          <span aria-live="polite" className={copied ? "copied-label" : undefined}>
+            {copied ? "Schedule copied" : "Copy schedule"}
+          </span>
         </button>
       </div>
 
@@ -141,7 +150,7 @@ export default function SeTaxPanel() {
         {QUARTER_DATES.map((q, i) => (
           <li
             key={q.label}
-            className={`px-3 py-3 ${i === nextIdx ? "bg-primary/5" : ""} ${
+            className={`quarter-cell px-3 py-3 ${i === nextIdx ? "bg-primary/5" : ""} ${
               i >= 2 ? "border-t border-border sm:border-t-0" : ""
             }`}
           >

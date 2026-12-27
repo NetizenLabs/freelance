@@ -56,11 +56,11 @@ export default function LandingPage() {
               that tax and your other deductions.
             </p>
             <div className="flex flex-wrap items-center gap-4 mt-8">
-              <Link href="/tools/1099-tax-calculator" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.97]">
+              <Link href="/tools/1099-tax-calculator" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 Open the 1099 tax calculator
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href="#calculators" className="font-medium underline underline-offset-4 hover:opacity-80">
+              <a href="#calculators" className="ledger-link font-medium underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm">
                 All calculators
               </a>
             </div>
@@ -82,12 +82,12 @@ export default function LandingPage() {
           <ul className="divide-y divide-border border-y border-border">
             {TOOLS.map((tool) => (
               <li key={tool.href}>
-                <Link href={tool.href} className="group flex items-center justify-between gap-6 py-5 transition-colors hover:bg-muted/40 px-2 -mx-2 rounded-md">
+                <Link href={tool.href} className="ledger-row group flex items-center justify-between gap-6 py-5 px-2 -mx-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                   <span>
-                    <span className="block font-medium">{tool.title}</span>
+                    <span className="block font-medium group-hover:text-primary transition-colors">{tool.title}</span>
                     <span className="block text-sm text-muted-foreground mt-1">{tool.description}</span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="ledger-arrow h-4 w-4 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
             ))}
@@ -103,15 +103,15 @@ export default function LandingPage() {
           <ul className="divide-y divide-border border-y border-border">
             {RESOURCES.map((r) => (
               <li key={r.href}>
-                <Link href={r.href} className="group flex items-center justify-between gap-6 py-4 px-2 -mx-2 rounded-md transition-colors hover:bg-muted/40">
-                  <span className="font-medium">{r.title}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                <Link href={r.href} className="ledger-row group flex items-center justify-between gap-6 py-4 px-2 -mx-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                  <span className="font-medium group-hover:text-primary transition-colors">{r.title}</span>
+                  <ArrowRight className="ledger-arrow h-4 w-4 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
             ))}
           </ul>
           <p className="mt-4 text-sm">
-            <Link href="/blog" className="text-primary underline underline-offset-4 hover:opacity-80">
+            <Link href="/blog" className="ledger-link text-primary underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm">
               All freelancer tax guides
             </Link>
           </p>
