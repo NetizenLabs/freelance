@@ -6,11 +6,13 @@ import type { RefreshPost } from "./blog-refresh-types";
 import { REFRESH_A } from "./blog-refresh-a";
 import { REFRESH_B } from "./blog-refresh-b";
 import { REFRESH_C } from "./blog-refresh-c";
+import { DAILY } from "./blog-daily";
 
 export const REFRESH: Record<string, RefreshPost> = {
   ...REFRESH_A,
   ...REFRESH_B,
   ...REFRESH_C,
+  ...DAILY,
 };
 
 export function getRefresh(slug: string): RefreshPost | undefined {
