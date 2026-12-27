@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useSeo } from "@/lib/seo";
 import { POSTS } from "@/lib/blog";
 import {
@@ -79,7 +79,7 @@ export default function Blog() {
                 <Link
                   key={post.slug}
                   href={`/blog/${post.slug}`}
-                  className="group flex items-start justify-between gap-6 border-t border-border py-5 transition-colors hover:border-primary"
+                  className="ledger-row group flex items-start justify-between gap-6 border-t border-border py-5 px-2 -mx-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <div className="min-w-0">
                     <h3 className="text-lg font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
@@ -96,7 +96,7 @@ export default function Blog() {
                       · {post.readTime} min read
                     </p>
                   </div>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+                  <ArrowRight className="ledger-arrow mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
                 </Link>
               ))}
           </div>
@@ -110,8 +110,9 @@ export default function Blog() {
         <div>
           {BLOG_INDEX_FAQS.map((faq) => (
             <details key={faq.q} className="group border-t border-border py-4">
-              <summary className="cursor-pointer list-none font-medium text-foreground transition-colors hover:text-primary">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
                 {faq.q}
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
               </summary>
               <p className="mt-3 text-muted-foreground leading-relaxed">{faq.a}</p>
             </details>
@@ -122,7 +123,7 @@ export default function Blog() {
       <section className="mt-12 border-t border-border pt-8">
         <Link
           href="/tools/1099-tax-calculator"
-          className="group flex items-center justify-between gap-6 border border-border px-5 py-4 transition-colors hover:border-primary"
+          className="ledger-row group flex items-center justify-between gap-6 border border-border px-5 py-4 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <span className="text-foreground">
             <span className="font-medium transition-colors group-hover:text-primary">
@@ -133,7 +134,7 @@ export default function Blog() {
               on your own profit figure.
             </span>
           </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+          <ArrowRight className="ledger-arrow h-4 w-4 shrink-0 text-muted-foreground" />
         </Link>
       </section>
     </main>

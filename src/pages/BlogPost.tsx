@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams, Link } from "wouter";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useSeo, useJsonLd, absoluteUrl } from "@/lib/seo";
 import { getPostBySlug, POSTS, type PostBlock } from "@/lib/blog";
 import { getRefresh, ARTICLE_DISCLAIMER, normalizeCategory } from "@/lib/blog-refresh";
@@ -390,7 +390,7 @@ export default function BlogPost() {
           <section className="mt-12">
             <Link
               href={tool.href}
-              className="group flex items-center justify-between gap-6 border border-border px-5 py-4 transition-colors hover:border-primary"
+              className="ledger-row group flex items-center justify-between gap-6 border border-border px-5 py-4 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <span className="text-foreground">
                 <span className="font-medium transition-colors group-hover:text-primary">
@@ -400,7 +400,7 @@ export default function BlogPost() {
                   Run the numbers in this guide on your own income.
                 </span>
               </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+              <ArrowRight className="ledger-arrow h-4 w-4 shrink-0 text-muted-foreground" />
             </Link>
           </section>
 
@@ -412,8 +412,9 @@ export default function BlogPost() {
               <div>
                 {refresh.faqs.map((faq) => (
                   <details key={faq.q} className="group border-t border-border py-4">
-                    <summary className="cursor-pointer list-none font-medium text-foreground transition-colors hover:text-primary">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
                       {faq.q}
+                      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
                     </summary>
                     <p className="mt-3 text-foreground/90 leading-relaxed">{faq.a}</p>
                   </details>
@@ -462,7 +463,7 @@ export default function BlogPost() {
               <Link
                 key={rp.slug}
                 href={`/blog/${rp.slug}`}
-                className="group flex items-start justify-between gap-6 border-t border-border py-5 transition-colors hover:border-primary"
+                className="ledger-row group flex items-start justify-between gap-6 border-t border-border py-5 px-2 -mx-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <div className="min-w-0">
                   <h3 className="font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
@@ -472,7 +473,7 @@ export default function BlogPost() {
                     {rp.category} · {rp.readTime} min read
                   </p>
                 </div>
-                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+                <ArrowRight className="ledger-arrow mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
               </Link>
             ))}
           </div>

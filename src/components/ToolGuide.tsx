@@ -218,7 +218,7 @@ export function RelatedLinks({
           <li key={link.href}>
             <Link
               href={link.href}
-              className="group flex items-center justify-between gap-6 rounded-md px-2 py-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="ledger-row group flex items-center justify-between gap-6 rounded-md px-2 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <span>
                 <span className="block font-medium">{link.label}</span>
@@ -228,7 +228,7 @@ export function RelatedLinks({
                   </span>
                 ) : null}
               </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="ledger-arrow h-4 w-4 shrink-0 text-muted-foreground" />
             </Link>
           </li>
         ))}

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QUARTER_DATES, money } from "@/components/TaxEnrichment";
+import { QUARTER_DATES, money, quarterlySplit } from "@/components/TaxEnrichment";
 
 const SS_CAP = 184500;
 const PRESETS = [5000, 25000, 60000, 100000];
@@ -16,7 +16,7 @@ export default function SeTaxPanel() {
   const ssTax = Math.min(taxable, SS_CAP) * 0.124;
   const medicareTax = taxable * 0.029;
   const seTax = ssTax + medicareTax;
-  const perQuarter = seTax / 4;
+  const quarters = quarterlySplit(seTax);
   const effective = profit > 0 ? (seTax / profit) * 100 : 0;
   const ssShare = seTax > 0 ? (ssTax / seTax) * 100 : 0;
 
@@ -29,7 +29,7 @@ export default function SeTaxPanel() {
     const lines = [
       `Self-employment tax estimate on ${money(profit)} net profit: ${money(seTax)}`,
       ...QUARTER_DATES.map(
-        (q) => `${q.label} due ${q.date}: ${money(perQuarter)}`
+        (q, i) => `${q.label} due ${q.date}: ${money(quarters[i])}`
       ),
       "Self-employment tax only; federal income tax is additional. Estimate, not tax advice.",
     ];
@@ -160,7 +160,7 @@ export default function SeTaxPanel() {
                 <span className="text-primary font-medium"> · next</span>
               ) : null}
             </div>
-            <div className="font-medium tabular-nums mt-1">{money(perQuarter)}</div>
+            <div className="font-medium tabular-nums mt-1">{money(quarters[i])}</div>
           </li>
         ))}
       </ol>
