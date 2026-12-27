@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "wouter";
+import { ChevronDown } from "lucide-react";
 
 // Shared, visible enrichment content for the homepage and the 1099 tool
 // page. The same FAQ strings are mirrored in vite-plugin-prerender.ts so
@@ -44,6 +45,22 @@ export const QUARTER_DATES = [
   { label: "Q3", date: "Sep 15, 2026", iso: "2026-09-15" },
   { label: "Q4", date: "Jan 15, 2027", iso: "2027-01-15" },
 ];
+
+/**
+ * Split an annual total into four quarterly payments that sum exactly
+ * to the displayed (cent-rounded) total: the first three quarters are
+ * the rounded quarter, the last absorbs any cent difference.
+ */
+export function quarterlySplit(total: number): number[] {
+  const totalCents = Math.round(total * 100);
+  const quarterCents = Math.round(totalCents / 4);
+  return [
+    quarterCents / 100,
+    quarterCents / 100,
+    quarterCents / 100,
+    (totalCents - quarterCents * 3) / 100,
+  ];
+}
 
 export function money(val: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -218,10 +235,15 @@ export function FaqSection({ faqs }: { faqs: Faq[] }) {
       </h2>
       <div className="divide-y divide-border border-y border-border">
         {faqs.map((f) => (
-          <div key={f.q} className="py-5">
-            <h3 className="font-medium mb-2">{f.q}</h3>
-            <p className="text-muted-foreground leading-relaxed max-w-3xl">{f.a}</p>
-          </div>
+          <details key={f.q} className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-1 py-4 font-medium transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <p className="max-w-3xl px-1 pb-5 leading-relaxed text-muted-foreground">
+              {f.a}
+            </p>
+          </details>
         ))}
       </div>
     </section>

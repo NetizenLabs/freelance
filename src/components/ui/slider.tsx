@@ -10,7 +10,9 @@ const Slider = React.forwardRef<
   <SliderPrimitive.Root
     ref={ref}
     className={cn(
-      "relative flex w-full touch-none select-none items-center",
+      // Inset by half the thumb width (mx-2) so the thumb at min/max
+      // stays inside its column instead of overhanging the divider.
+      "relative mx-2 flex w-[calc(100%-1rem)] touch-none select-none items-center",
       className
     )}
     {...props}

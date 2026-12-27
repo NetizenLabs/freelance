@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Check, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { FilingStatus, getBrackets, getStandardDeduction, computeTaxFromBrackets, computeSETax } from "@/lib/tax";
+import { quarterlySplit } from "@/components/TaxEnrichment";
 
 const QUARTERS = [
   { term: "Q1", date: "April 15, 2026", shortDate: "Apr 15, 2026", iso: "2026-04-15" },
@@ -40,7 +41,7 @@ export default function QuarterlyPlanner() {
 
   const totalTaxOwed = totalSETax + federalIncomeTax;
   const taxAfterWithholding = Math.max(0, totalTaxOwed - withholding);
-  const quarterlyPayment = taxAfterWithholding / 4;
+  const quarterlyPayments = quarterlySplit(taxAfterWithholding);
 
   const effectiveTaxRate =
     seIncome + otherIncome > 0
@@ -65,11 +66,11 @@ Federal Income Tax: ${formatCurrency(federalIncomeTax)}
 Less: Withholding Already Paid: -${formatCurrency(withholding)}
 Total Owed After Withholding: ${formatCurrency(taxAfterWithholding)}
 
-Quarterly Payments (${formatCurrency(quarterlyPayment)} each):
-Q1: April 15, 2026
-Q2: June 15, 2026
-Q3: September 15, 2026
-Q4: January 15, 2027`;
+Quarterly Payments:
+Q1: April 15, 2026 — ${formatCurrency(quarterlyPayments[0])}
+Q2: June 15, 2026 — ${formatCurrency(quarterlyPayments[1])}
+Q3: September 15, 2026 — ${formatCurrency(quarterlyPayments[2])}
+Q4: January 15, 2027 — ${formatCurrency(quarterlyPayments[3])}`;
 
     try {
       await navigator.clipboard.writeText(summary);
@@ -272,7 +273,7 @@ Q4: January 15, 2027`;
                       ) : null}
                     </div>
                     <div className="font-medium tabular-nums mt-1">
-                      {formatCurrency(quarterlyPayment)}
+                      {formatCurrency(quarterlyPayments[i])}
                     </div>
                   </li>
                 );

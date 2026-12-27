@@ -60,6 +60,8 @@ function MainLayout() {
   useAnalytics();
   useScrollToTop();
   const [location] = useLocation();
+  const isNavActive = (href: string) =>
+    location === href || (href === "/blog" && location.startsWith("/blog/"));
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -97,8 +99,8 @@ function MainLayout() {
               <Link
                 key={link.href}
                 href={link.href}
-                aria-current={location === link.href ? "page" : undefined}
-                className={`${NAV_LINK_CLASS} ${location === link.href ? "text-foreground" : ""}`}
+                aria-current={isNavActive(link.href) ? "page" : undefined}
+                className={`${NAV_LINK_CLASS} ${isNavActive(link.href) ? "text-foreground font-semibold" : ""}`}
               >
                 {link.label}
               </Link>
@@ -128,10 +130,10 @@ function MainLayout() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    aria-current={location === link.href ? "page" : undefined}
+                    aria-current={isNavActive(link.href) ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className={`ledger-row flex items-center justify-between py-3 px-2 -mx-2 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                      location === link.href ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                    className={`ledger-row flex items-center justify-between py-3 px-2 -mx-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                      isNavActive(link.href) ? "text-foreground font-semibold" : "font-medium text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {link.label}
@@ -161,8 +163,8 @@ function MainLayout() {
 
       <footer className="border-t border-border bg-muted/20 py-12 mt-auto">
         <div className="container mx-auto px-4 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 mb-8">
-            <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 mb-8 text-sm md:grid-cols-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.15fr)_minmax(0,0.65fr)_minmax(0,0.85fr)_minmax(0,0.95fr)]">
+            <div className="col-span-2 space-y-4 md:col-span-4 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md">
                 <div className="bg-primary/10 p-1.5 rounded-md text-primary">
                   <Calculator className="h-4 w-4" />
@@ -176,8 +178,7 @@ function MainLayout() {
                 © {new Date().getFullYear()} Tax For Freelancers
               </p>
             </div>
-            <div className="flex flex-row gap-10 text-sm flex-wrap md:justify-end">
-              <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
                 <h4 className="font-semibold text-foreground">Tools</h4>
                 <ul className="space-y-2">
                   {TOOL_LINKS.map((tool) => (
@@ -187,7 +188,7 @@ function MainLayout() {
                   ))}
                 </ul>
               </div>
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <h4 className="font-semibold text-foreground">Pages</h4>
                 <ul className="space-y-2">
                   <li><Link href="/about" className={FOOTER_LINK_CLASS}>About</Link></li>
@@ -195,14 +196,14 @@ function MainLayout() {
                   <li><Link href="/contact" className={FOOTER_LINK_CLASS}>Contact</Link></li>
                 </ul>
               </div>
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <h4 className="font-semibold text-foreground">Legal</h4>
                 <ul className="space-y-2">
                   <li><Link href="/privacy" className={FOOTER_LINK_CLASS}>Privacy Policy</Link></li>
                   <li><Link href="/terms" className={FOOTER_LINK_CLASS}>Terms of Service</Link></li>
                 </ul>
               </div>
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <h4 className="font-semibold text-foreground">Network</h4>
                 <ul className="space-y-2">
                   <li><a href="https://wtkpro.site" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>WebToolkit Pro</a></li>
@@ -214,10 +215,9 @@ function MainLayout() {
                   <li><a href="https://quranhub.xyz" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>QuranHub</a></li>
                   <li><a href="https://slabreachcalculator.site" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>SLA Breach Calc</a></li>
                 </ul>
-              </div>
             </div>
           </div>
-          
+
           <div className="pt-8 border-t border-border">
             <p className="text-xs text-muted-foreground max-w-3xl leading-relaxed mb-3">
               Design method adapted from{" "}
