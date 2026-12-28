@@ -103,6 +103,7 @@ export const REFRESH_B: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "solo-401k-contribution-deadline-2026-freelancer",
       "92-35-rule-explained",
       "safe-harbor-rules-high-income-freelancers-2026",
       "1099-nec-vs-1099-k-2026",

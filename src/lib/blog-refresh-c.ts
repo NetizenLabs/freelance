@@ -103,6 +103,7 @@ export const REFRESH_C: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "solo-401k-contribution-deadline-2026-freelancer",
       "home-office-deduction-2026",
       "track-business-expenses-freelancer",
       "are-upwork-fees-tax-deductible",
