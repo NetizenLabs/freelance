@@ -433,6 +433,20 @@ export const POSTS: BlogPost[] = [
       { type: "p", text: "You generally must pay if you expect to owe at least $1,000 after withholding and credits, and your prepayments will be less than the smaller of 90% of your 2026 tax or 100% of your 2025 tax (110% if 2025 AGI was over $150,000)." },
       { type: "cta", text: "Estimate Your 2026 Tax" }
     ]
+  },
+  {
+    slug: "solo-401k-contribution-deadline-2026-freelancer",
+    title: "Solo 401(k) Contribution Deadline 2026 for Freelancers",
+    description: "Elect solo 401(k) employee deferrals by December 31, 2026; fund the employer share by April 15, 2027, or October 15 on extension. 2026 limits and examples.",
+    category: "Deductions and records",
+    publishedAt: "2026-12-28",
+    readTime: 7,
+    content: [
+      { type: "p", text: "A solo 401(k) has two 2026 deadlines: elect the employee deferral by December 31, 2026 under an existing plan, and deposit the employer contribution by April 15, 2027, or October 15, 2027 on extension. A sole proprietor with no employees opening a first plan may adopt it and defer for 2026 as late as April 15, 2027." },
+      { type: "h2", text: "2026 limits" },
+      { type: "p", text: "The employee limit is $24,500 for 2026 and the overall limit is $72,000 before catch-up contributions. On $80,000 of net profit the combined hypothetical maximum is $39,369.64." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 

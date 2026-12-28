@@ -95,6 +95,10 @@
     {
       "source": "/blog/january-15-2027-quarterly-tax-payment",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/solo-401k-contribution-deadline-2026-freelancer",
+      "destination": "/index.html"
     }
   ],
   "headers": [

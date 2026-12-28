@@ -168,4 +168,156 @@ export const DAILY: Record<string, RefreshPost> = {
       },
     ],
   },
+
+  "solo-401k-contribution-deadline-2026-freelancer": {
+    title: "Solo 401(k) Contribution Deadline 2026 for Freelancers",
+    description:
+      "Elect solo 401(k) employee deferrals by December 31, 2026; fund the employer share by April 15, 2027, or October 15 on extension. 2026 limits and examples.",
+    updatedAt: "2026-12-28",
+    readTime: 7,
+    category: "Deductions and records",
+    lead: "A solo 401(k) has two 2026 deadlines, not one. If your plan already exists, your employee elective deferral for 2026 must be elected by Thursday, December 31, 2026 — the money itself can be deposited later. The employer contribution can wait until April 15, 2027, or October 15, 2027 if you file a timely extension. The one exception: a sole proprietor with no employees opening a brand-new plan may, for the plan's first year only, adopt it and make the employee deferral as late as April 15, 2027, with no extension allowed for that piece. For 2026 the employee limit is $24,500 and the overall limit is $72,000, before catch-up contributions.",
+    blocks: [
+      { type: "h2", text: "The 2026 solo 401(k) deadlines in one table" },
+      {
+        type: "table",
+        caption: "Solo 401(k) deadlines for the 2026 tax year (calendar-year sole proprietor)",
+        head: ["Date", "What must happen", "Who it applies to"],
+        rows: [
+          ["December 31, 2026", "Elect your 2026 employee deferral in writing under an existing plan", "Sole proprietors and single-member LLC owners with a plan already adopted"],
+          ["Last 2026 payroll", "Deferral withheld from 2026 W-2 wages", "S-corporation and C-corporation owners who pay themselves a salary"],
+          ["April 15, 2027", "Deposit 2026 contributions if you do not extend; last day to adopt a first-year plan and make first-year employee deferrals", "Sole proprietors; the first-year rule is sole proprietors with no employees only"],
+          ["October 15, 2027", "Deposit the 2026 employer contribution with a timely filed extension", "Sole proprietors on extension"],
+        ],
+      },
+      {
+        type: "p",
+        text: "The split exists because the two halves are different kinds of contribution. The employee half is an elective deferral — pay you choose to put into the plan instead of taking — so the choice has to be made while the year's pay is still yours to direct. The employer half is a nonelective (profit-sharing) contribution the business decides on after the year's profit is known, so the IRS lets it be paid by the return due date, including extensions, and still count for 2026.",
+      },
+      { type: "h2", text: "December 31, 2026: elect the employee deferral" },
+      {
+        type: "p",
+        text: "For a sole proprietor there is no payroll to withhold from, so the election is a written record in your plan files: the dollar amount (or percentage of net earnings), and whether it is pre-tax or Roth if your plan offers both. Date it on or before December 31, 2026 and keep it with the plan document. The deposit can follow in 2027, by the return due date including extensions, as long as the plan was adopted by year-end. Miss the election and no extension brings the 2026 employee deferral back — that is up to $24,500 of contribution room gone, even though the employer window stays open.",
+      },
+      {
+        type: "p",
+        text: "If you run an S corporation and pay yourself W-2 wages, the rule is stricter in practice: the plan must be adopted and the deferral elected before the last 2026 payroll runs, because the deferral has to come out of an actual 2026 paycheck. Once the final paycheck is paid, there is no 2026 salary left to defer.",
+      },
+      { type: "h2", text: "The first-year exception: April 15, 2027 for a brand-new plan" },
+      {
+        type: "p",
+        text: "SECURE 2.0 created a narrow exception for people starting late. A sole proprietor who owns the whole unincorporated business and is its only employee can adopt a new solo 401(k) after year-end and, for the first plan year only, elect and deposit employee deferrals for 2026 as late as April 15, 2027 — the return due date without regard to extensions. Three limits matter: it is first-year only, so 2027 deferrals follow the normal December 31 election rule; an extension to October does not move this April 15 date; and it does not cover S corporations or businesses with other employees. If you already adopted a plan during 2026, this exception is not yours to use for 2026 — elect by December 31.",
+      },
+      { type: "h2", text: "2026 contribution limits" },
+      {
+        type: "table",
+        caption: "Solo 401(k) limits for 2026 (IRS Notice 2025-67)",
+        head: ["Limit", "2026 amount"],
+        rows: [
+          ["Employee elective deferral", "$24,500"],
+          ["Catch-up contribution, age 50 or over", "$8,000 more"],
+          ["Catch-up contribution, ages 60 to 63", "$11,250 instead of $8,000"],
+          ["Overall annual additions (employee + employer, excluding catch-up)", "$72,000, and no more than 100% of compensation"],
+          ["Compensation that can be counted", "$360,000"],
+        ],
+      },
+      {
+        type: "p",
+        text: "The $24,500 employee limit is per person across all 401(k) plans, not per plan. If you also defer into a W-2 employer's 401(k) in 2026, the two deferrals share the one $24,500 ceiling, even though the employer contribution to your solo plan is figured separately from your side business's earnings. Your plan document can also set lower limits than the IRS maximums, so check it before assuming the full amounts are available.",
+      },
+      { type: "h2", text: "How much can you contribute on $80,000 of profit?" },
+      {
+        type: "p",
+        text: "For a sole proprietor, the employer contribution is up to 25% of compensation, but compensation means net earnings after deducting one-half of self-employment tax and the contribution itself. The IRS Publication 560 rate table turns that circular 25% into an effective 20% of net earnings after the half-SE-tax deduction. Two hypothetical examples, both under age 50, no W-2 job, no other plan, and assuming the full employee deferral is elected by December 31, 2026:",
+      },
+      {
+        type: "table",
+        caption: "Hypothetical maximum solo 401(k) contributions, 2026",
+        head: ["Step", "$80,000 net profit", "$150,000 net profit"],
+        rows: [
+          ["Self-employment tax: 15.3% of 92.35% of profit", "$11,303.64", "$21,194.33"],
+          ["One-half of SE tax", "$5,651.82", "$10,597.16"],
+          ["Employer maximum: 20% of (profit − half SE tax)", "$14,869.64", "$27,880.57"],
+          ["Employee deferral maximum", "$24,500", "$24,500"],
+          ["Combined maximum", "$39,369.64", "$52,380.57"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Neither example hits the $72,000 overall cap; the binding limits are the $24,500 deferral ceiling and the 20%-effective employer formula. Run your own profit figure through the [1099 tax calculator](/tools/1099-tax-calculator) first to see the self-employment tax line, then apply the steps above — and use the Publication 560 worksheet for your final number, because spouse participation, other employees, or a partial year change the computation. How the 15.3% rate and the 92.35% base work is covered in [self-employment tax explained for 2026](/blog/self-employment-tax-explained-2026).",
+      },
+      { type: "h2", text: "What the contribution does — and does not — reduce" },
+      {
+        type: "ul",
+        items: [
+          "Pre-tax employee deferrals and employer contributions reduce your federal income tax for 2026. They do not reduce self-employment tax: Schedule SE is figured on net profit before retirement contributions.",
+          "Roth deferrals, if your plan allows them, are taxed in 2026 and qualified withdrawals in retirement are tax-free. The December 31 election should say which type you chose.",
+          "A contribution you plan to deposit in 2027 for 2026 still needs cash set aside. Keep it separate from the money for the [January 15, 2027 quarterly tax payment](/blog/january-15-2027-quarterly-tax-payment) so one deadline does not eat the other.",
+          "Retirement contributions sit alongside, not inside, Schedule C deductions. Compare them with the expense side in [top tax write-offs for digital marketers](/blog/top-tax-write-offs-digital-marketers-2026) when you plan year-end moves.",
+          "Once plan assets reach $250,000 at year-end, an annual Form 5500-EZ filing is generally required for a one-participant plan.",
+        ],
+      },
+      { type: "h2", text: "Year-end checklist before December 31, 2026" },
+      {
+        type: "ul",
+        items: [
+          "Confirm the plan document is adopted and signed in 2026, or confirm you qualify for the first-year April 15, 2027 exception and calendar that date instead.",
+          "Write and date the employee deferral election: amount, pre-tax or Roth, tax year 2026.",
+          "Add up any 2026 deferrals into a W-2 employer's plan so the combined total stays within $24,500 plus any catch-up you qualify for.",
+          "Estimate net profit, compute the employer maximum with the 20%-effective formula, and decide the employer amount once final profit is known in early 2027.",
+          "Tell the plan custodian in writing which tax year each 2027 deposit belongs to, so a 2026 contribution is not coded as 2027.",
+        ],
+      },
+      {
+        type: "callout",
+        text: "Estimates only: the examples are hypothetical and assume a calendar-year sole proprietor with no employees and no other retirement plan. Confirm your deadlines and amounts against IRS Publication 560 or with a qualified tax professional before electing or depositing.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I open a solo 401(k) in 2027 and still contribute for 2026?",
+        a: "Only under the SECURE 2.0 first-year exception: a sole proprietor with no employees can adopt a new plan and make first-year employee deferrals for 2026 by April 15, 2027, with no extension. If you already had a plan in 2026, the employee deferral had to be elected by December 31, 2026.",
+      },
+      {
+        q: "Does the money have to be deposited by December 31, 2026?",
+        a: "No. For an existing plan, December 31, 2026 is the election deadline for the employee deferral. The deposit can be made by the return due date including extensions. The employer contribution is due by April 15, 2027, or October 15, 2027 on a timely extension.",
+      },
+      {
+        q: "What is the maximum solo 401(k) contribution for 2026?",
+        a: "The employee deferral limit is $24,500, plus an $8,000 catch-up at age 50 or over ($11,250 at ages 60 to 63). Employee and employer contributions together cannot exceed $72,000 excluding catch-up, or 100% of compensation if that is lower.",
+      },
+      {
+        q: "Why is the employer contribution 20% and not 25% for a sole proprietor?",
+        a: "The limit is 25% of compensation, and for a self-employed person compensation is net earnings after one-half of self-employment tax and after the contribution itself. Solving that circle gives an effective 20% of net earnings after the half-SE-tax deduction, which is the rate in the IRS Publication 560 table.",
+      },
+      {
+        q: "Does a solo 401(k) contribution reduce self-employment tax?",
+        a: "No. Pre-tax contributions reduce federal income tax, but self-employment tax is computed on net profit before retirement contributions, so the 15.3% SE tax on 92.35% of profit is unchanged.",
+      },
+    ],
+    related: [
+      "self-employment-tax-explained-2026",
+      "top-tax-write-offs-digital-marketers-2026",
+      "january-15-2027-quarterly-tax-payment",
+    ],
+    tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
+    sources: [
+      {
+        label: "IRS: One-participant 401(k) plans",
+        href: "https://www.irs.gov/retirement-plans/one-participant-401k-plans",
+      },
+      {
+        label: "IRS Publication 560, Retirement Plans for Small Business",
+        href: "https://www.irs.gov/publications/p560",
+      },
+      {
+        label: "IRS: 401(k) and profit-sharing plan contribution limits (2026)",
+        href: "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits",
+      },
+      {
+        label: "IRS Issue Snapshot: deductibility of employer contributions made after year-end (SECURE 2.0 first-year rule)",
+        href: "https://www.irs.gov/retirement-plans/issue-snapshot-deductibility-of-employer-contributions-to-a-401k-plan-made-after-the-end-of-the-tax-year",
+      },
+    ],
+  },
 };
