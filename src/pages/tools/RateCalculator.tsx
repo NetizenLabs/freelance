@@ -356,7 +356,18 @@ export default function RateCalculator() {
           >
             Fiverr fee and tax calculator
           </a>{" "}
-          run the fee-plus-tax math on annual earnings.
+          run the fee-plus-tax math on annual earnings. For a one-off check
+          of what a fee percentage leaves you — 10% of a quoted rate, or the
+          share you keep after it — the{" "}
+          <a
+            href="https://wtkpro.site/tools/percentage-calc/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-4 transition-opacity hover:opacity-80"
+          >
+            percentage calculator on WebToolkit Pro
+          </a>{" "}
+          works it out in seconds.
         </p>
       </GuideSection>
 

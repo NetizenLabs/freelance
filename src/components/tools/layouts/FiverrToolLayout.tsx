@@ -354,6 +354,12 @@ export default function FiverrToolLayout() {
               "Self-employment tax, income tax and quarterly payments on any 1099 income.",
           },
           {
+            href: "/tools/freelance-hourly-rate-calculator",
+            label: "Freelance hourly rate calculator",
+            description:
+              "Work backwards from a take-home target to the rate that covers tax, expenses and Fiverr's 20% fee.",
+          },
+          {
             href: "/blog/1099-nec-vs-1099-k-2026",
             label: "1099-NEC vs. 1099-K: what freelancers need to know in 2026",
           },
