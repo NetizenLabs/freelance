@@ -447,6 +447,20 @@ export const POSTS: BlogPost[] = [
       { type: "p", text: "The employee limit is $24,500 for 2026 and the overall limit is $72,000 before catch-up contributions. On $80,000 of net profit the combined hypothetical maximum is $39,369.64." },
       { type: "cta", text: "Estimate Your 2026 Tax" }
     ]
+  },
+  {
+    slug: "missed-quarterly-estimated-tax-payment-penalty",
+    title: "Missed Quarterly Estimated Tax Payment Penalty 2026",
+    description: "Missed a 2026 quarterly payment? The penalty is interest-like: 6% Apr-Jun, 7% Jul-Dec 2026, 8% from Jan 1, 2027, per installment. Cost per $1,000 inside.",
+    category: "Quarterly estimated taxes",
+    publishedAt: "2026-12-29",
+    readTime: 7,
+    content: [
+      { type: "p", text: "Missing a quarterly estimated tax payment does not trigger a flat fine. The IRS charges an underpayment penalty that works like interest on the amount you were short, counted separately for each installment from its due date until you pay it or April 15, 2027. For 2026 the rate is 6% April through June, 7% July through December, and 8% from January 1, 2027." },
+      { type: "h2", text: "Cost per $1,000 missed" },
+      { type: "p", text: "$1,000 missed on April 15, 2026 costs about $51.01 if caught up on January 15, 2027, and about $70.74 if left until April 15, 2027. No penalty applies if you owe less than $1,000 after withholding and refundable credits, or if timely payments reached a safe harbor." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 
