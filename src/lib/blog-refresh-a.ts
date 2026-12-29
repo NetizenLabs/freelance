@@ -461,9 +461,9 @@ export const REFRESH_A: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "missed-quarterly-estimated-tax-payment-penalty",
       "january-15-2027-quarterly-tax-payment",
       "how-to-pay-quarterly-taxes-texas",
-      "quarterly-estimated-taxes-california-2026",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
     sources: [

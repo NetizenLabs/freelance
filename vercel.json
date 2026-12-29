@@ -99,6 +99,10 @@
     {
       "source": "/blog/solo-401k-contribution-deadline-2026-freelancer",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/missed-quarterly-estimated-tax-payment-penalty",
+      "destination": "/index.html"
     }
   ],
   "headers": [

@@ -144,9 +144,9 @@ export const DAILY: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "missed-quarterly-estimated-tax-payment-penalty",
       "safe-harbor-rules-high-income-freelancers-2026",
       "how-to-pay-quarterly-taxes-texas",
-      "quarterly-estimated-taxes-california-2026",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
     sources: [
@@ -320,4 +320,119 @@ export const DAILY: Record<string, RefreshPost> = {
       },
     ],
   },
+  "missed-quarterly-estimated-tax-payment-penalty": {
+    title: "Missed Quarterly Estimated Tax Payment Penalty 2026",
+    description:
+      "Missed a 2026 quarterly payment? The penalty is interest-like: 6% Apr-Jun, 7% Jul-Dec 2026, 8% from Jan 1, 2027, per installment. Cost per $1,000 inside.",
+    updatedAt: "2026-12-29",
+    readTime: 7,
+    category: "Quarterly estimated taxes",
+    lead: "Missing a quarterly estimated tax payment does not trigger a flat fine. The IRS charges an underpayment penalty that works like interest on the amount you were short, counted separately for each installment from its due date until you pay it or April 15, 2027, whichever comes first. For 2026 the annual rate is 6% from April through June, 7% from July through December, and 8% from January 1, 2027. So $1,000 missed on April 15, 2026 costs about $51.01 if you catch up on January 15, 2027 — and about $70.74 if you leave it until April 15, 2027. Paying the shortfall now stops the charge growing on the part you pay.",
+    blocks: [
+      { type: "h2", text: "What a missed quarterly payment actually costs" },
+      {
+        type: "p",
+        text: "Each of the four 2026 installments — April 15, June 15 and September 15, 2026, and January 15, 2027 — is tested on its own. Paying extra in a later quarter does not erase an earlier shortfall; it only stops that shortfall accruing from the day the money arrives, and payments are applied to the oldest shortfall first. The exact charge is figured on Form 2210, Underpayment of Estimated Tax by Individuals, Estates, and Trusts. Most people do not file it: leave the penalty line blank and the IRS computes the amount and sends a bill, with no interest on the penalty if you pay by the date on the notice.",
+      },
+      {
+        type: "table",
+        caption: "Estimated penalty per $1,000 short, by due date and catch-up date (2026 tax year)",
+        head: ["Installment due", "If caught up Jan 15, 2027", "If left until Apr 15, 2027"],
+        rows: [
+          ["April 15, 2026", "$51.01", "$70.74"],
+          ["June 15, 2026", "$40.99", "$60.71"],
+          ["September 15, 2026", "$23.78", "$43.51"],
+          ["January 15, 2027", "$0 (on time)", "$19.73"],
+        ],
+      },
+      {
+        type: "p",
+        text: "How these figures are computed: shortfall x annual rate x days late / 365, split at each rate change. The rates are the IRS underpayment rates for individuals: 6% for April to June 2026, 7% for July to December 2026, and 8% for January to March 2027, announced in IR-2026-144 on November 24, 2026; for this penalty the 8% rate also covers April 1 to 15, 2027. These are estimates to the cent from that formula — Form 2210 is the final computation, and it also accounts for withholding, which is generally treated as paid evenly through the year.",
+      },
+      { type: "h2", text: "A worked example: $3,000 due each quarter, nothing paid" },
+      {
+        type: "p",
+        text: "Hypothetical: your required annual payment for 2026 is $12,000, so $3,000 was due on each date, and you paid nothing during the year. If you pay the full $12,000 on January 15, 2027, the fourth installment is on time and only the first three have accrued: about $347.34 in penalty. If you instead wait and pay everything with your return on April 15, 2027, the penalty is about $584.05. Catching up on January 15 saves about $236.71 — the tax itself is the same either way. Estimate your own 2026 tax first with our [1099 tax calculator](/tools/1099-tax-calculator), then compare it with the safe-harbor targets below.",
+      },
+      {
+        type: "table",
+        caption: "Hypothetical penalty on four missed $3,000 installments",
+        head: ["Catch-up date", "Estimated penalty", "What stops"],
+        rows: [
+          ["January 15, 2027 (pay $12,000)", "$347.34", "All four installments; Q4 was never late"],
+          ["April 15, 2027 (pay with return)", "$584.05", "Penalty stops accruing; tax and any late-payment charges are separate"],
+        ],
+      },
+      { type: "h2", text: "When you owe no penalty at all" },
+      {
+        type: "p",
+        text: "You generally avoid the penalty entirely if any one of these applies: your 2026 return shows you owe less than $1,000 after subtracting withholding and refundable credits; you paid in, on time through withholding and estimated payments, at least 90% of your 2026 tax or 100% of your 2025 tax, whichever is smaller — 110% of 2025 tax if your 2025 adjusted gross income was over $150,000, or over $75,000 if married filing separately; or you had no tax liability for 2025, were a U.S. citizen or resident for all of 2025, and that year covered a full 12 months. Our [safe harbor rules guide](/blog/safe-harbor-rules-high-income-freelancers-2026) works through the 90/100/110 choice with dollar examples.",
+      },
+      {
+        type: "ul",
+        items: [
+          "Owe less than $1,000 after withholding and refundable credits: no penalty, even with no quarterly payments.",
+          "Timely payments reached the smaller safe harbor (90% of 2026 tax, or 100%/110% of 2025 tax): no penalty, even if a large balance is due in April.",
+          "No 2025 tax liability and the citizenship and 12-month conditions are met: no penalty.",
+          "Income arrived late in the year: the annualized income installment method on Form 2210 Schedule AI may lower or remove the early-quarter penalty, because it matches required installments to when you actually earned the income.",
+        ],
+      },
+      { type: "h2", text: "What to do now if you already missed one" },
+      {
+        type: "p",
+        text: "Pay the shortfall as soon as you can, designated as a 2026 Form 1040-ES payment through IRS Direct Pay or your IRS online account — individual EFTPS payments ended in mid-November 2026. Every day earlier is a day of charge saved: at 7% a $1,000 shortfall costs about 19 cents a day, and at the 8% rate from January 1, 2027 about 22 cents a day. Then check the January 15, 2027 installment specifically: our [January 15, 2027 quarterly tax payment guide](/blog/january-15-2027-quarterly-tax-payment) covers who must pay it and who can skip it by filing and paying in full by February 1, 2027. Do not confuse this penalty with the failure-to-pay charge of 0.5% a month, which only starts on tax still unpaid after the April 15, 2027 filing deadline, plus interest on the unpaid balance.",
+      },
+      {
+        type: "callout",
+        text: "Estimates only, not tax advice: the tables assume the regular Form 2210 method, no withholding, and the published 6%, 7% and 8% rates. State estimated-tax penalties are separate and are not covered here. Confirm your figure on Form 2210 or with a qualified tax professional.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How much is the penalty for missing one quarterly tax payment?",
+        a: "It is interest-like, not a flat fine: the amount you were short, times the IRS underpayment rate, times days late divided by 365, figured separately for each installment. For 2026, $1,000 missed on June 15 and caught up on January 15, 2027 costs about $40.99; left until April 15, 2027 it is about $60.71.",
+      },
+      {
+        q: "Does paying extra next quarter fix a missed payment?",
+        a: "No. Each installment is tested separately, so a bigger later payment does not erase the earlier shortfall. It does stop the penalty accruing from the day the money arrives, and payments are applied to the oldest shortfall first, which is why catching up early still saves money.",
+      },
+      {
+        q: "Do I need to file Form 2210?",
+        a: "Usually not. You can leave the estimated tax penalty line on your return blank and the IRS will figure the penalty and send a bill. File Form 2210 if you want to request a waiver, use the annualized income installment method, or show withholding on actual dates.",
+      },
+      {
+        q: "Can the underpayment penalty be waived?",
+        a: "Only in narrow cases, such as a casualty, disaster or other unusual circumstance where imposing it would be unfair, or if you retired after age 62 or became disabled in 2026 or 2025 and had reasonable cause. Ordinary cash-flow problems do not qualify. A waiver is requested on Form 2210.",
+      },
+      {
+        q: "I will owe less than $1,000. Do I still need quarterly payments?",
+        a: "Generally no penalty applies if your return shows you owe less than $1,000 after subtracting withholding and refundable credits. Estimated payments you already made do not count toward that $1,000 test; it is about withholding and credits.",
+      },
+    ],
+    related: [
+      "january-15-2027-quarterly-tax-payment",
+      "safe-harbor-rules-high-income-freelancers-2026",
+      "how-to-pay-quarterly-taxes-texas",
+    ],
+    tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
+    sources: [
+      {
+        label: "IRS: Underpayment of estimated tax by individuals penalty",
+        href: "https://www.irs.gov/payments/underpayment-of-estimated-tax-by-individuals-penalty",
+      },
+      {
+        label: "IRS Publication 505, Tax Withholding and Estimated Tax",
+        href: "https://www.irs.gov/publications/p505",
+      },
+      {
+        label: "IRS: Interest rates increase for the first quarter of 2027 (IR-2026-144)",
+        href: "https://www.irs.gov/newsroom/interest-rates-increase-for-the-first-quarter-of-2027",
+      },
+      {
+        label: "IRS: Interest rates remain the same for the fourth quarter of 2026 (IR-2026-98)",
+        href: "https://www.irs.gov/newsroom/interest-rates-remain-the-same-for-the-fourth-quarter-of-2026",
+      },
+    ],
+  },
+
 };
