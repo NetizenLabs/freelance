@@ -103,6 +103,10 @@
     {
       "source": "/blog/missed-quarterly-estimated-tax-payment-penalty",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/client-didnt-send-1099-nec",
+      "destination": "/index.html"
     }
   ],
   "headers": [

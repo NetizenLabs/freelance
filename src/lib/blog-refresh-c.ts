@@ -230,9 +230,9 @@ export const REFRESH_C: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "client-didnt-send-1099-nec",
       "top-tax-write-offs-digital-marketers-2026",
       "home-office-deduction-2026",
-      "are-upwork-fees-tax-deductible",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 tax calculator" },
     sources: [

@@ -461,6 +461,20 @@ export const POSTS: BlogPost[] = [
       { type: "p", text: "$1,000 missed on April 15, 2026 costs about $51.01 if caught up on January 15, 2027, and about $70.74 if left until April 15, 2027. No penalty applies if you owe less than $1,000 after withholding and refundable credits, or if timely payments reached a safe harbor." },
       { type: "cta", text: "Estimate Your 2026 Tax" }
     ]
+  },
+  {
+    slug: "client-didnt-send-1099-nec",
+    title: "Client Didn't Send a 1099-NEC? The $2,000 Rule for 2026",
+    description: "No 1099-NEC for 2026 work? Clients only must send one at $2,000 or more. You still report the income on Schedule C from your own records — here is how.",
+    category: "1099 and self-employment tax",
+    publishedAt: "2026-12-30",
+    readTime: 6,
+    content: [
+      { type: "p", text: "If a client did not send you a Form 1099-NEC for 2026 work, the likely reason is the new threshold: for payments made after December 31, 2025, a business client only must issue one at $2,000 or more for services, up from $600. Below $2,000 no form is required, but the income is still taxable." },
+      { type: "h2", text: "Report it from your own records" },
+      { type: "p", text: "There is no substitute form for a missing 1099-NEC — Form 4852 covers only Form W-2 and Form 1099-R. Total your gross receipts from invoices and bank records and enter them on Schedule C, line 1. Your copy of any required 1099-NEC for 2026 payments is due by February 1, 2027, because January 31 is a Sunday." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 
