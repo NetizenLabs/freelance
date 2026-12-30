@@ -98,7 +98,7 @@ export const REFRESH_A: Record<string, RefreshPost> = {
       },
     ],
     related: [
-      "are-upwork-fees-tax-deductible",
+      "client-didnt-send-1099-nec",
       "self-employment-tax-explained-2026",
       "track-business-expenses-freelancer",
     ],

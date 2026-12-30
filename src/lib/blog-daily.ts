@@ -435,4 +435,127 @@ export const DAILY: Record<string, RefreshPost> = {
     ],
   },
 
+  "client-didnt-send-1099-nec": {
+    title: "Client Didn't Send a 1099-NEC? The $2,000 Rule for 2026",
+    description:
+      "No 1099-NEC for 2026 work? Clients only must send one at $2,000 or more. You still report the income on Schedule C from your own records — here is how.",
+    updatedAt: "2026-12-30",
+    readTime: 6,
+    category: "1099 and self-employment tax",
+    lead: "If a client did not send you a Form 1099-NEC for work you did in 2026, the most likely reason is the new threshold: for payments made after December 31, 2025, a business client only has to issue a 1099-NEC when it paid you $2,000 or more for services during the year, up from $600. Below $2,000, no form is required — but the income is still taxable, and you report it on Schedule C from your own invoices and bank records, exactly as if the form had arrived.",
+    blocks: [
+      { type: "h2", text: "Why there may be no 1099-NEC for 2026 work" },
+      {
+        type: "p",
+        text: "The $600 figure many freelancers remember applied to payments made before 2026. Under the December 2026 Instructions for Forms 1099-MISC and 1099-NEC, the minimum threshold for nonemployee compensation rose to $2,000 for tax years beginning after 2025. So a client who paid you $900 in 2025 owed you a form in early 2026, while a client who paid you $1,800 in 2026 owes you nothing in early 2027. The test is per client, per calendar year, and it is '$2,000 or more' — exactly $2,000 meets it, $1,999.99 does not. One exception cuts the other way: if a client withheld federal income tax from your pay under the backup withholding rules, it must issue a 1099-NEC regardless of the amount.",
+      },
+      {
+        type: "p",
+        text: "Timing is the second common reason. For 2026 payments, the client's copy to you is due by January 31, 2027 — a Sunday — so the deadline moves to Monday, February 1, 2027. A form that has not arrived in December or early January is not late yet. If February 1 passes and a client who paid you $2,000 or more still has not sent one, contact the client first and ask for it, and check whether you consented to electronic delivery in a client portal you have not logged into.",
+      },
+      {
+        type: "table",
+        caption: "Three different 2026 numbers that freelancers mix up",
+        head: ["Number", "Whose rule it is", "What it decides"],
+        rows: [
+          ["$2,000 or more", "Your business client (payer)", "Whether the client must issue Form 1099-NEC for 2026 services"],
+          ["More than $20,000 and more than 200 transactions", "Payment platform / third-party settlement organization", "Whether the platform must issue Form 1099-K (federal test, per platform)"],
+          ["$400 of net earnings", "You", "Whether self-employment tax applies: SE tax is figured on 92.35% of net profit, and no SE tax is owed if net earnings are under $400"],
+        ],
+      },
+      {
+        type: "p",
+        text: "None of the three numbers decides whether income is taxable. They are reporting and tax-computation thresholds. Income with no form — below $2,000 from a client, below the 1099-K test on a platform, paid in cash, or from a client who simply failed to file — still goes on your return. Our [1099-NEC vs 1099-K guide](/blog/1099-nec-vs-1099-k-2026) works through the boundary cases for both forms, including exactly $2,000 and exactly 200 transactions.",
+      },
+      { type: "h2", text: "Other legitimate reasons no form arrives" },
+      {
+        type: "ul",
+        items: [
+          "You were paid through a payment platform or by payment card. Those payments are reported, if at all, on Form 1099-K by the platform — the client should not also issue a 1099-NEC for the same money.",
+          "The payer is not a business paying in the course of a trade or business — for example, a homeowner who hired you personally. The 1099-NEC obligation applies to business payers.",
+          "You are incorporated. Payments to corporations are generally exempt from 1099-NEC reporting, with exceptions such as attorneys' fees. If you operate as an S corporation, clients generally do not send you a 1099-NEC.",
+          "The client paid you $2,000 or more but is simply late, has the wrong address, or filed only with the IRS. Ask the client for your copy; you do not need to wait for it to file correctly.",
+        ],
+      },
+      { type: "h2", text: "What to do: report it from your own records" },
+      {
+        type: "p",
+        text: "There is no substitute form for a missing 1099-NEC. Form 4852, which some guides suggest, substitutes only for Form W-2 or Form 1099-R — IRS Topic No. 154 covers those two forms, not nonemployee compensation. For freelance income you simply report the correct amount: total your gross receipts for the year from invoices, contracts, platform reports and bank deposits, and enter that total on Schedule C, line 1. The 1099-NEC amount does not go on Form 1040 directly; Schedule C net profit flows to your return, and Schedule SE figures self-employment tax on that profit.",
+      },
+      {
+        type: "table",
+        caption: "Hypothetical: one client under the threshold, reported correctly",
+        head: ["Item", "Amount"],
+        rows: [
+          ["Client A paid you in 2026 (no 1099-NEC required)", "$1,800"],
+          ["Client B paid you in 2026 (1099-NEC received)", "$9,200"],
+          ["Other freelance receipts (cash, small jobs)", "$1,000"],
+          ["Schedule C, line 1 gross receipts ($1,800 + $9,200 + $1,000)", "$12,000"],
+          ["Deductible business expenses (hypothetical)", "$2,000"],
+          ["Net profit", "$10,000"],
+          ["Self-employment tax: 15.3% of 92.35% of $10,000", "$1,412.96"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Notice what the example shows: leaving out the $1,800 because no form arrived would understate gross receipts by 15% and understate SE tax alone by about $254. The IRS receives copies of the forms that were issued, but your obligation covers all of the income, and a mismatch between your bank deposits and your Schedule C is exactly what records are for. Keep the invoice, contract and payment proof for every client, form or no form — the system in [how to track business expenses](/blog/track-business-expenses-freelancer) covers keeping income records alongside expenses. To estimate the tax on your full profit figure, run it through the [1099 tax calculator](/tools/1099-tax-calculator).",
+      },
+      { type: "h2", text: "If a form arrives late, or with the wrong amount" },
+      {
+        type: "p",
+        text: "If you filed using correct records and a late 1099-NEC later shows the same amount, nothing changes. If it shows a different amount, check your records first: a form can include a December payment you received in January, or reimbursed expenses the client lumped in. If the form is wrong, ask the client for a corrected 1099-NEC, and if the correct income differs from what you filed, amend with Form 1040-X. Do not file a second return, and do not add the form amount on top of income you already reported — that double-counts it. If the IRS later sends a notice proposing extra tax because a form does not match your return, respond with the records showing what you actually received and reported.",
+      },
+      {
+        type: "callout",
+        text: "Estimates only, not tax advice: thresholds above are the federal 2026 rules from the IRS sources listed below. Some states set their own information-reporting thresholds, so a state form can arrive below $2,000. Confirm your situation against the current IRS instructions or with a qualified tax professional.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do I have to report income if I didn't get a 1099-NEC?",
+        a: "Yes. All freelance income is taxable whether or not a form was issued. For 2026, a business client only must issue a 1099-NEC at $2,000 or more, but you report every dollar of gross receipts on Schedule C, line 1, from your own records.",
+      },
+      {
+        q: "Is the 1099-NEC threshold $600 or $2,000 for 2026?",
+        a: "$2,000 or more per client for payments made in 2026. The $600 threshold applied to payments made before 2026. If backup withholding was taken from your pay, a form is required at any amount.",
+      },
+      {
+        q: "When should I receive my 1099-NEC for 2026 work?",
+        a: "Your copy is due by January 31, 2027, which is a Sunday, so the deadline moves to Monday, February 1, 2027. If a client who paid you $2,000 or more has not sent one after that date, contact the client and check any portal where you consented to electronic delivery.",
+      },
+      {
+        q: "Where does 1099-NEC income go on my tax return?",
+        a: "On Schedule C, line 1, as part of your total gross receipts — not directly on Form 1040. Expenses are deducted on Schedule C, net profit flows to your return, and Schedule SE figures self-employment tax on the profit.",
+      },
+      {
+        q: "Is there a substitute form for a missing 1099-NEC?",
+        a: "No. Form 4852 substitutes only for Form W-2 or Form 1099-R. For a missing 1099-NEC, report the correct amount from your invoices and bank records on Schedule C and keep the documentation.",
+      },
+    ],
+    related: [
+      "1099-nec-vs-1099-k-2026",
+      "track-business-expenses-freelancer",
+      "self-employment-tax-explained-2026",
+    ],
+    tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
+    sources: [
+      {
+        label: "IRS Instructions for Forms 1099-MISC and 1099-NEC (Rev. December 2026)",
+        href: "https://www.irs.gov/pub/irs-pdf/i1099mec.pdf",
+      },
+      {
+        label: "IRS: Am I required to file a Form 1099 or other information return?",
+        href: "https://www.irs.gov/businesses/small-businesses-self-employed/am-i-required-to-file-a-form-1099-or-other-information-return",
+      },
+      {
+        label: "IRS Instructions for Schedule C (Form 1040)",
+        href: "https://www.irs.gov/instructions/i1040sc",
+      },
+      {
+        label: "IRS Topic No. 154, Form W-2 and Form 1099-R (what to do if incorrect or not received)",
+        href: "https://www.irs.gov/taxtopics/tc154",
+      },
+    ],
+  },
+
 };
