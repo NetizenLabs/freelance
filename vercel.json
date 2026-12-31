@@ -107,6 +107,10 @@
     {
       "source": "/blog/client-didnt-send-1099-nec",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/1099-nec-wrong-amount-what-to-do",
+      "destination": "/index.html"
     }
   ],
   "headers": [
