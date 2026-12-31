@@ -40,6 +40,10 @@ const FAQS: GuideFaq[] = [
     a: "This page compares one offer against the other, so it assumes a single income source. With both, your W-2 wages use up part of the $184,500 Social Security wage base first and fill the lower income-tax brackets, so the 1099 income is taxed at your marginal rate. Use the 1099 tax calculator for the contract side and add your salary as other income in the quarterly planner there.",
   },
   {
+    q: "What W-2 salary is a $100,000 1099 contract worth?",
+    a: "Converting 1099 to W-2: a $100,000 contract with $5,000 of expenses takes home $70,983.47 after 2026 federal tax, the same cash as a salary of about $88,349. If the job's benefits are worth 15% of salary, the equivalent salary is about $72,822, because the benefits add value on top of the paycheck. The reverse table on this page shows other contract amounts.",
+  },
+  {
     q: "Are state taxes included?",
     a: "No. This is a federal estimate for a single filer using the 2026 standard deduction of $16,100. State and local taxes, credits, itemized deductions and the qualified business income deduction are not included, so treat the result as a comparison, not a tax return.",
   },
@@ -48,6 +52,21 @@ const FAQS: GuideFaq[] = [
 // Recomputed 2026-12-27 with the verified 2026 figures on this page:
 // single filer, $5,000 of 1099 business expenses, benefits valued at
 // 15% of salary in the last two columns.
+// Reverse direction, solved with the same formulas: contract take-home
+// (single filer, $5,000 expenses) and the W-2 salary with equal cash
+// take-home, benefits not counted.
+const REVERSE_ROWS: {
+  contract: number;
+  contractTakeHome: number;
+  equivalentSalary: number;
+}[] = [
+  { contract: 75000, contractTakeHome: 54483, equivalentSalary: 65094 },
+  { contract: 100000, contractTakeHome: 70983, equivalentSalary: 88349 },
+  { contract: 125000, contractTakeHome: 87340, equivalentSalary: 111599 },
+  { contract: 150000, contractTakeHome: 103437, equivalentSalary: 134851 },
+  { contract: 200000, contractTakeHome: 135220, equivalentSalary: 181351 },
+];
+
 const GROSS_UP_ROWS: {
   salary: number;
   w2TakeHome: number;
@@ -63,9 +82,9 @@ const GROSS_UP_ROWS: {
 
 export default function W2vs1099() {
   useSeo({
-    title: "W-2 vs 1099 Calculator 2026 — Which Pays More After Tax?",
+    title: "W-2 to 1099 Calculator 2026 — Salary vs Contract After Tax",
     description:
-      "Compare a W-2 salary with a 1099 contract after 2026 federal tax and benefits: an $80,000 salary keeps $65,110; a $100,000 contract keeps $70,983.",
+      "Convert W-2 salary to 1099 contract pay (or 1099 to W-2) after 2026 federal tax and benefits: an $80,000 salary needs a $109,364 contract with 15% benefits; a $100,000 contract equals an $88,349 salary in cash.",
     path: "/tools/w2-vs-1099-calculator",
   });
 
@@ -73,12 +92,12 @@ export default function W2vs1099() {
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: "W-2 vs 1099 Calculator 2026",
+      name: "W-2 to 1099 Calculator 2026",
       url: absoluteUrl("/tools/w2-vs-1099-calculator"),
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
       description:
-        "Compare W-2 salary and 1099 contract take-home pay after 2026 federal taxes and benefits value.",
+        "Convert between W-2 salary and 1099 contract pay and compare take-home after 2026 federal taxes and benefits value.",
     },
   ]);
 
@@ -128,7 +147,7 @@ export default function W2vs1099() {
   return (
     <main className="container mx-auto max-w-5xl flex-1 px-4 py-10 md:py-12">
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-        W-2 vs 1099 calculator
+        W-2 to 1099 calculator
       </h1>
       <LeadAnswer>
         A $100,000 1099 contract with $5,000 of expenses keeps{" "}
@@ -136,7 +155,9 @@ export default function W2vs1099() {
         after 2026 federal tax — $5,873.47 more cash than an $80,000 W-2
         salary, which takes home $65,110. But if the job&rsquo;s benefits
         are worth $12,000 a year to you, the contract falls $6,126.53
-        short. Enter your own offers below.
+        short. This W-2 to 1099 calculator works in both directions: as a
+        1099 to W-2 converter, that $100,000 contract equals about an
+        $88,349 salary in cash take-home. Enter your own offers below.
       </LeadAnswer>
       <BylineLine />
 
@@ -253,7 +274,7 @@ export default function W2vs1099() {
 
       <GuideSection
         id="gross-up-heading"
-        title="What a 1099 contract must charge to match a salary"
+        title="W-2 to 1099 conversion: what a contract must charge to match a salary"
         intro={
           <p>
             The contract has to cover both halves of Social Security and
@@ -293,6 +314,36 @@ export default function W2vs1099() {
         </p>
       </GuideSection>
 
+      <GuideSection
+        id="reverse-heading"
+        title="1099 to W-2: what salary a contract is worth"
+        intro={
+          <p>
+            Going the other way, a contract is worth less than its face
+            amount as a salary, because the contractor pays both halves of
+            Social Security and Medicare tax and covers their own expenses.
+            This table assumes a single filer, $5,000 of business expenses
+            and 2026 federal tax only, with benefits not counted — a job
+            with benefits worth 15% of salary makes the equivalent salary
+            lower still (about $72,822 for the $100,000 contract row).
+          </p>
+        }
+      >
+        <DataTable
+          caption="Equivalent W-2 salary for a 1099 contract amount, 2026, single filer, $5,000 expenses, benefits not counted. Amounts rounded to the nearest dollar."
+          columns={[
+            "1099 contract",
+            "Contract take-home",
+            "Equivalent W-2 salary (cash)",
+          ]}
+          rows={REVERSE_ROWS.map((row) => [
+            formatMoneyWhole(row.contract),
+            formatMoneyWhole(row.contractTakeHome),
+            formatMoneyWhole(row.equivalentSalary),
+          ])}
+        />
+      </GuideSection>
+
       <Methodology
         items={[
           "Tax year 2026, single filer, standard deduction $16,100 (Rev. Proc. 2025-32). No state or local tax, credits, itemized deductions, retirement contributions or qualified business income deduction.",
@@ -313,6 +364,12 @@ export default function W2vs1099() {
             label: "1099 tax calculator",
             description:
               "Self-employment and income tax on contract income, with quarterly payments.",
+          },
+          {
+            href: "/tools/upwork-fee-and-tax-calculator",
+            label: "Upwork fees calculator",
+            description:
+              "Contract earnings after Upwork's per-contract fee, then self-employment and income tax.",
           },
           {
             href: "/tools/freelance-hourly-rate-calculator",

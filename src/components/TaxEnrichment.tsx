@@ -36,8 +36,13 @@ export const SET_ASIDE_FAQ: Faq = {
   a: "Until you know your tax bracket, setting aside roughly 25–30% of net profit is a common rule of thumb. On $60,000 of net profit, self-employment tax alone is $8,477.73 (about 14.13%), and federal income tax comes on top of that.",
 };
 
+export const DEPENDENTS_FAQ: Faq = {
+  q: "How do dependents affect tax on 1099 income?",
+  a: "Dependents do not change self-employment tax or your standard deduction for your filing status, but they can reduce federal income tax through credits. For 2026 the child tax credit is up to $2,200 per qualifying child under 17 (up to $1,700 of it refundable), and the credit for other dependents is up to $500 per dependent; both phase out above $200,000 of modified AGI ($400,000 married filing jointly). If you qualify as head of household, the 2026 standard deduction is $24,150 instead of $16,100 single. This calculator does not apply credits, so subtract any credit you qualify for from its income-tax estimate.",
+};
+
 export const HOME_FAQS: Faq[] = [SE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ];
-export const TOOL_1099_FAQS: Faq[] = [SE_FAQ, SET_ASIDE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ];
+export const TOOL_1099_FAQS: Faq[] = [SE_FAQ, SET_ASIDE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ, DEPENDENTS_FAQ];
 
 export const QUARTER_DATES = [
   { label: "Q1", date: "Apr 15, 2026", iso: "2026-04-15" },
@@ -222,6 +227,65 @@ export function EstimatedTaxSection() {
           1099-NEC vs 1099-K
         </Link>
         .
+      </p>
+    </section>
+  );
+}
+
+export function DependentsSection() {
+  return (
+    <section aria-labelledby="dependents-heading" className="py-12 border-t border-border">
+      <h2 id="dependents-heading" className="text-2xl font-semibold tracking-tight mb-4">
+        1099 income with dependents
+      </h2>
+      <p className="text-muted-foreground leading-relaxed max-w-3xl mb-4">
+        Using a 1099 tax calculator with dependents in the picture: the
+        self-employment tax above does not change — it is 15.3% of 92.35%
+        of net profit whatever your family size — and there is no extra
+        standard deduction per dependent. Dependents help on the
+        income-tax side, through credits and possibly your filing status.
+      </p>
+      <div className="overflow-x-auto rounded-lg border border-border max-w-3xl">
+        <table className="w-full text-sm tabular-nums">
+          <thead>
+            <tr className="border-b border-border bg-muted/40 text-left">
+              <th scope="col" className="px-4 py-3 font-medium">2026 item</th>
+              <th scope="col" className="px-4 py-3 font-medium">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-border">
+              <td className="px-4 py-3">Child tax credit, per qualifying child under 17</td>
+              <td className="px-4 py-3 font-medium">up to $2,200</td>
+            </tr>
+            <tr className="border-b border-border">
+              <td className="px-4 py-3">Refundable part of the child tax credit</td>
+              <td className="px-4 py-3 font-medium">up to $1,700</td>
+            </tr>
+            <tr className="border-b border-border">
+              <td className="px-4 py-3">Credit for other dependents, per dependent</td>
+              <td className="px-4 py-3 font-medium">up to $500</td>
+            </tr>
+            <tr className="border-b border-border">
+              <td className="px-4 py-3">Standard deduction, head of household</td>
+              <td className="px-4 py-3 font-medium">$24,150</td>
+            </tr>
+            <tr>
+              <td className="px-4 py-3">Standard deduction, single (for comparison)</td>
+              <td className="px-4 py-3 font-medium">$16,100</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm text-muted-foreground leading-relaxed mt-4 max-w-3xl">
+        The child tax credit and credit for other dependents phase out
+        above $200,000 of modified adjusted gross income ($400,000 married
+        filing jointly), and eligibility rules apply (age, Social Security
+        number, residency and support tests — see IRS Schedule 8812). This
+        calculator does not apply credits: estimate your tax above, then
+        subtract any credit you qualify for from the income-tax part.
+        Figures: IRS Rev. Proc. 2025-32 (2026 child tax credit and
+        standard deduction) and 2026 Schedule 8812 (Form 1040).
       </p>
     </section>
   );
