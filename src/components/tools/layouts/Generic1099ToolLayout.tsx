@@ -17,6 +17,7 @@ import {
   FaqSection,
   RateAndTableSection,
   TexasNote,
+  DependentsSection,
 } from "@/components/TaxEnrichment";
 
 
@@ -204,6 +205,7 @@ export default function Generic1099ToolLayout() {
       <RateAndTableSection />
       <EstimatedTaxSection />
       <TexasNote />
+      <DependentsSection />
       <section aria-labelledby="form-heading" className="py-12 border-t border-border">
         <h2 id="form-heading" className="text-2xl font-semibold tracking-tight mb-4">Form 1099-NEC and 1099-MISC</h2>
         <p className="text-muted-foreground leading-relaxed max-w-3xl">
@@ -226,7 +228,7 @@ export default function Generic1099ToolLayout() {
         links={[
           {
             href: "/tools/w2-vs-1099-calculator",
-            label: "W-2 vs 1099 calculator",
+            label: "W-2 to 1099 calculator",
             description:
               "Compare a salary offer with a contract rate after tax, expenses and benefits.",
           },
@@ -238,7 +240,7 @@ export default function Generic1099ToolLayout() {
           },
           {
             href: "/tools/upwork-fee-and-tax-calculator",
-            label: "Upwork fee and tax calculator",
+            label: "Upwork fees calculator",
             description:
               "Upwork earnings after platform fees, then self-employment and income tax.",
           },

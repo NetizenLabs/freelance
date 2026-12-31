@@ -111,6 +111,11 @@ const SET_ASIDE_FAQ: Faq = {
   a: "Until you know your tax bracket, setting aside roughly 25–30% of net profit is a common rule of thumb. On $60,000 of net profit, self-employment tax alone is $8,477.73 (about 14.13%), and federal income tax comes on top of that.",
 };
 
+const DEPENDENTS_FAQ: Faq = {
+  q: "How do dependents affect tax on 1099 income?",
+  a: "Dependents do not change self-employment tax or your standard deduction for your filing status, but they can reduce federal income tax through credits. For 2026 the child tax credit is up to $2,200 per qualifying child under 17 (up to $1,700 of it refundable), and the credit for other dependents is up to $500 per dependent; both phase out above $200,000 of modified AGI ($400,000 married filing jointly). If you qualify as head of household, the 2026 standard deduction is $24,150 instead of $16,100 single. This calculator does not apply credits, so subtract any credit you qualify for from its income-tax estimate.",
+};
+
 // Visible FAQ Q/A on the Batch 1 tool pages, verbatim. The same
 // arrays feed the prerendered FAQ block and FAQPage schema below, so
 // schema text and visible text cannot drift apart.
@@ -131,6 +136,10 @@ const W2_FAQS: Faq[] = [
   {
     q: "What if I have both a W-2 job and 1099 income?",
     a: "This page compares one offer against the other, so it assumes a single income source. With both, your W-2 wages use up part of the $184,500 Social Security wage base first and fill the lower income-tax brackets, so the 1099 income is taxed at your marginal rate. Use the 1099 tax calculator for the contract side and add your salary as other income in the quarterly planner there.",
+  },
+  {
+    q: "What W-2 salary is a $100,000 1099 contract worth?",
+    a: "Converting 1099 to W-2: a $100,000 contract with $5,000 of expenses takes home $70,983.47 after 2026 federal tax, the same cash as a salary of about $88,349. If the job's benefits are worth 15% of salary, the equivalent salary is about $72,822, because the benefits add value on top of the paycheck. The reverse table on this page shows other contract amounts.",
   },
   {
     q: "Are state taxes included?",
@@ -238,18 +247,21 @@ const ROUTES: SeoRoute[] = [
       "1099 estimated tax is prepaid four times a year: April 15, June 15 and September 15, 2026, and January 15, 2027, with a safe harbor of the smaller of 90% of 2026 tax or 100% of 2025 tax (110% if 2025 AGI was over $150,000).",
       "Texas has no state income tax, so a Texas freelancer owes federal income tax and self-employment tax only.",
       "Form 1099-NEC reports nonemployee compensation \u2014 for 2026 payments the reporting threshold is $2,000 or more, up from $600 \u2014 while Form 1099-MISC now covers other payments such as rent and royalties. The tax rate does not change with the form, and income is taxable whether or not a form arrives.",
+      "1099 income with dependents: self-employment tax does not change with family size, and there is no extra standard deduction per dependent. For 2026 the child tax credit is up to $2,200 per qualifying child under 17 (up to $1,700 refundable), the credit for other dependents is up to $500 per dependent, both phasing out above $200,000 of modified AGI ($400,000 married filing jointly); head of household standard deduction is $24,150 versus $16,100 single (IRS Rev. Proc. 2025-32; 2026 Schedule 8812). This calculator does not apply credits, so subtract any credit you qualify for from its income-tax estimate.",
     ],
-    faqs: [SE_FAQ, SET_ASIDE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ],
+    faqs: [SE_FAQ, SET_ASIDE_FAQ, QUARTERLY_FAQ, MISC_FAQ, TEXAS_FAQ, DEPENDENTS_FAQ],
   },
   {
     path: "/tools/w2-vs-1099-calculator",
-    title: "W-2 vs 1099 Calculator 2026 — Which Pays More After Tax?",
+    title: "W-2 to 1099 Calculator 2026 — Salary vs Contract After Tax",
     description:
-      "Compare a W-2 salary with a 1099 contract after 2026 federal tax and benefits: an $80,000 salary keeps $65,110; a $100,000 contract keeps $70,983.",
-    h1: "W-2 vs 1099 calculator",
-    lead: "A $100,000 1099 contract with $5,000 of expenses keeps $70,983.47 after 2026 federal tax — $5,873.47 more cash than an $80,000 W-2 salary, which takes home $65,110. But if the job’s benefits are worth $12,000 a year to you, the contract falls $6,126.53 short. Enter your own offers below.",
+      "Convert W-2 salary to 1099 contract pay (or 1099 to W-2) after 2026 federal tax and benefits: an $80,000 salary needs a $109,364 contract with 15% benefits; a $100,000 contract equals an $88,349 salary in cash.",
+    h1: "W-2 to 1099 calculator",
+    lead: "A $100,000 1099 contract with $5,000 of expenses keeps $70,983.47 after 2026 federal tax — $5,873.47 more cash than an $80,000 W-2 salary, which takes home $65,110. But if the job’s benefits are worth $12,000 a year to you, the contract falls $6,126.53 short. This W-2 to 1099 calculator works in both directions: as a 1099 to W-2 converter, that $100,000 contract equals about an $88,349 salary in cash take-home. Enter your own offers below.",
     body: [
       "By Abu Sufyan · Updated December 27, 2026 · 2026 figures checked against IRS sources (Rev. Proc. 2025-32; Schedule SE)",
+      "W-2 to 1099 conversion (single filer, $5,000 expenses, 2026 federal tax): $50,000 salary takes home $42,355 and needs a $58,769 contract to match cash, or $68,806 with benefits worth 15% of salary; $80,000 salary takes home $65,110 and needs $91,023, or $109,364 with 15% benefits; $100,000 salary takes home $79,180 and needs $112,528, or $135,455 with benefits; $150,000 salary takes home $113,791 and needs $166,289, or $201,685 with benefits; $200,000 salary takes home $148,927 and needs $219,268, or $263,242 with benefits.",
+      "1099 to W-2 conversion (same assumptions, benefits not counted): a $75,000 contract takes home $54,483, equal to about a $65,094 salary; $100,000 contract takes home $70,983, equal to about an $88,349 salary; $125,000 takes home $87,340, equal to about $111,599; $150,000 takes home $103,437, equal to about $134,851; $200,000 takes home $135,220, equal to about $181,351. With benefits worth 15% of salary, the $100,000 contract equals about a $72,822 salary.",
       "Tax year 2026, single filer, standard deduction $16,100 (Rev. Proc. 2025-32). No state or local tax, credits, itemized deductions, retirement contributions or qualified business income deduction.",
       "W-2 FICA: 6.2% Social Security on salary up to the $184,500 wage base, 1.45% Medicare on all salary, and 0.9% Additional Medicare Tax on salary over $200,000. The employer's matching half is not counted as your pay.",
       "1099 self-employment tax: 15.3% of 92.35% of net profit (contract minus expenses), with the 12.4% Social Security part capped at the $184,500 wage base and 0.9% Additional Medicare Tax over $200,000. Half of the Social Security and Medicare parts is deducted before income tax; the Additional Medicare part is not deductible.",
@@ -279,10 +291,10 @@ const ROUTES: SeoRoute[] = [
   },
   {
     path: "/tools/upwork-fee-and-tax-calculator",
-    title: "Upwork Fee and Tax Calculator 2026 — Take-Home After Fees",
+    title: "Upwork Fees Calculator 2026 — Fee and Tax Take-Home",
     description:
-      "Upwork take-home after your contract fee (0–15%) and 2026 federal tax: $50,000 gross at a 10% fee keeps $35,803.20 after self-employment and income tax.",
-    h1: "Upwork fee and tax calculator",
+      "Upwork fees calculator: take-home after your contract fee (0–15%) and 2026 federal tax: $50,000 gross at a 10% fee keeps $35,803.20 after self-employment and income tax.",
+    h1: "Upwork fees calculator",
     lead: "Upwork’s freelancer fee is 0–15% per contract, locked when you propose or accept — not a flat 10%. At $50,000 of annual gross earnings with a 10% contract fee and no other expenses or income, you keep $35,803.20 after the $5,000 fee, $6,358.30 of self-employment tax and $2,838.50 of federal income tax. Enter your annual figures and your contract’s rate below.",
     body: [
       "By Abu Sufyan · Updated December 27, 2026 · 2026 figures checked against IRS sources (Rev. Proc. 2025-32; Schedule SE)",
@@ -405,9 +417,9 @@ const NOT_FOUND_ROUTE: SeoRoute = {
     "404",
     "Home — Freelance tax overview and the self-employment tax panel.",
     "1099 tax calculator — Self-employment tax, federal income tax and quarterly payments on 1099 income.",
-    "W-2 vs 1099 calculator — Compare a salary offer with a contract rate after tax, expenses and benefits.",
+    "W-2 to 1099 calculator — Compare a salary offer with a contract rate after tax, expenses and benefits.",
     "Freelance hourly rate calculator — Work backwards from the take-home pay you want to the rate you need to charge.",
-    "Upwork fee and tax calculator — Upwork earnings after platform fees, then self-employment and income tax.",
+    "Upwork fees calculator — Upwork earnings after platform fees, then self-employment and income tax.",
     "Fiverr fee and tax calculator — Fiverr earnings after platform fees, then self-employment and income tax.",
     "Freelancer tax guides — Guides on quarterly taxes, deductions, platform fees and 1099 forms.",
     "Followed a link from one of our own pages to get here? Please report it via the Contact page with the address you came from, so the broken link can be fixed.",
@@ -420,9 +432,9 @@ const NOT_FOUND_ROUTE: SeoRoute = {
 const NAV_LINKS: [string, string][] = [
   ["/", "Freelance Tax Calculator"],
   ["/tools/1099-tax-calculator", "1099 Tax Calculator"],
-  ["/tools/w2-vs-1099-calculator", "W-2 vs 1099 Calculator"],
+  ["/tools/w2-vs-1099-calculator", "W-2 to 1099 Calculator"],
   ["/tools/freelance-hourly-rate-calculator", "Hourly Rate Calculator"],
-  ["/tools/upwork-fee-and-tax-calculator", "Upwork Fee & Tax Calculator"],
+  ["/tools/upwork-fee-and-tax-calculator", "Upwork Fees Calculator"],
   ["/tools/fiverr-fee-and-tax-calculator", "Fiverr Fee & Tax Calculator"],
   ["/blog", "Freelancer Tax Guides"],
   ["/blog/self-employment-tax-explained-2026", "Self-Employment Tax Explained"],

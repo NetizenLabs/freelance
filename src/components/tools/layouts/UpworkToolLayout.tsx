@@ -75,9 +75,9 @@ const WORKED_ROWS: {
 
 export default function UpworkToolLayout() {
   useSeo({
-    title: "Upwork Fee and Tax Calculator 2026 — Take-Home After Fees",
+    title: "Upwork Fees Calculator 2026 — Fee and Tax Take-Home",
     description:
-      "Upwork take-home after your contract fee (0–15%) and 2026 federal tax: $50,000 gross at a 10% fee keeps $35,803.20 after self-employment and income tax.",
+      "Upwork fees calculator: take-home after your contract fee (0–15%) and 2026 federal tax: $50,000 gross at a 10% fee keeps $35,803.20 after self-employment and income tax.",
     path: "/tools/upwork-fee-and-tax-calculator",
   });
 
@@ -85,7 +85,7 @@ export default function UpworkToolLayout() {
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: "Upwork Fee and Tax Calculator 2026",
+      name: "Upwork Fees Calculator 2026",
       url: absoluteUrl("/tools/upwork-fee-and-tax-calculator"),
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
@@ -155,7 +155,7 @@ export default function UpworkToolLayout() {
   return (
     <main className="container mx-auto max-w-5xl flex-1 px-4 py-10 md:py-12">
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-        Upwork fee and tax calculator
+        Upwork fees calculator
       </h1>
       <LeadAnswer>
         Upwork&rsquo;s freelancer fee is 0–15% per contract, locked when you
