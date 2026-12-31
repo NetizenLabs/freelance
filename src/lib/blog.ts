@@ -475,6 +475,20 @@ export const POSTS: BlogPost[] = [
       { type: "p", text: "There is no substitute form for a missing 1099-NEC — Form 4852 covers only Form W-2 and Form 1099-R. Total your gross receipts from invoices and bank records and enter them on Schedule C, line 1. Your copy of any required 1099-NEC for 2026 payments is due by February 1, 2027, because January 31 is a Sunday." },
       { type: "cta", text: "Estimate Your 2026 Tax" }
     ]
+  },
+  {
+    slug: "1099-nec-wrong-amount-what-to-do",
+    title: "1099-NEC Wrong Amount? What to Do in 2026",
+    description: "Your 2026 Form 1099-NEC shows the wrong amount? Only the client can correct it. Ask in writing, then file the true amount on Schedule C — steps and math inside.",
+    category: "1099 and self-employment tax",
+    publishedAt: "2026-12-31",
+    readTime: 6,
+    content: [
+      { type: "p", text: "If the amount on your Form 1099-NEC for 2026 work is wrong, only the client who issued it can correct the copy the IRS holds, by filing a corrected 1099-NEC with the CORRECTED box checked. Ask in writing as soon as you spot the error, and if no correction arrives by filing time, report what you actually received on Schedule C from your own records." },
+      { type: "h2", text: "Small errors and uncooperative clients" },
+      { type: "p", text: "A client need not correct a dollar amount off by $100 or less under the de minimis safe harbor, unless you elect a corrected statement — but you still report the correct amount. There is no substitute form for a wrong 1099-NEC; Form 4852 covers only Form W-2 and Form 1099-R. If a CP2000 notice follows a mismatch, it is a proposal, not a bill: respond by its deadline with your records." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 

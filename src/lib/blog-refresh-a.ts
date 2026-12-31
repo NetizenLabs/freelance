@@ -99,7 +99,7 @@ export const REFRESH_A: Record<string, RefreshPost> = {
     ],
     related: [
       "client-didnt-send-1099-nec",
-      "self-employment-tax-explained-2026",
+      "1099-nec-wrong-amount-what-to-do",
       "track-business-expenses-freelancer",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },

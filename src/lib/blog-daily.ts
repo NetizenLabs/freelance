@@ -534,7 +534,7 @@ export const DAILY: Record<string, RefreshPost> = {
     ],
     related: [
       "1099-nec-vs-1099-k-2026",
-      "track-business-expenses-freelancer",
+      "1099-nec-wrong-amount-what-to-do",
       "self-employment-tax-explained-2026",
     ],
     tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
@@ -554,6 +554,123 @@ export const DAILY: Record<string, RefreshPost> = {
       {
         label: "IRS Topic No. 154, Form W-2 and Form 1099-R (what to do if incorrect or not received)",
         href: "https://www.irs.gov/taxtopics/tc154",
+      },
+    ],
+  },
+
+  "1099-nec-wrong-amount-what-to-do": {
+    title: "1099-NEC Wrong Amount? What to Do in 2026",
+    description:
+      "Your 2026 Form 1099-NEC shows the wrong amount? Only the client can correct it. Ask in writing, then file the true amount on Schedule C — steps and math inside.",
+    updatedAt: "2026-12-31",
+    readTime: 6,
+    category: "1099 and self-employment tax",
+    lead: "If the amount on your Form 1099-NEC for 2026 work is wrong, do not file using the form's number and do not cross it out: only the client who issued the form can correct the copy the IRS holds, by filing a corrected 1099-NEC with the CORRECTED box checked. Ask the client for that correction in writing as soon as you spot the error, and if it has not arrived by filing time, report what you actually received on Schedule C from your own invoices and bank records.",
+    blocks: [
+      { type: "h2", text: "First, check whether the form is really wrong" },
+      {
+        type: "p",
+        text: "Rebuild the client's total from money you received between January 1 and December 31, 2026 — bank deposits and platform payouts, matched to invoices — before you accuse the form. Three common gaps are timing and classification, not typos: a check the client mailed in late December that you received in January (cash-basis freelancers generally report it in the year received, while the client may have counted it in 2026); reimbursed expenses the client lumped into compensation; and payments made by payment card or platform, which belong on Form 1099-K from the processor, not on a 1099-NEC from the client — see our [1099-NEC vs 1099-K guide](/blog/1099-nec-vs-1099-k-2026). If the same money appears on both a 1099-NEC and a 1099-K, report it once, as part of your real gross receipts, and keep records showing the overlap. Also check the basics: your name, your taxpayer identification number, and that the form is a 1099-NEC at all, not a 1099-MISC.",
+      },
+      {
+        type: "table",
+        caption: "What is wrong decides how the client must fix it (IRS General Instructions error types)",
+        head: ["Error on your form", "IRS error type", "What to ask the client for"],
+        rows: [
+          ["Wrong dollar amount, code or checkbox", "Type 1", "One corrected 1099-NEC: CORRECTED box checked, right amount, everything else as on the original"],
+          ["Form should never have been issued (for example, you were never paid)", "Type 1", "One corrected 1099-NEC with zero in every money box"],
+          ["Your name or TIN is wrong or missing", "Type 2", "Two forms: a corrected form zeroing out the original, then a new original with the right name/TIN"],
+          ["Wrong form type (1099-MISC instead of 1099-NEC, or the reverse)", "Type 2", "Two forms: a corrected form of the wrong type with zero amounts, then a new original on the right form"],
+        ],
+      },
+      {
+        type: "p",
+        text: "One small-error rule is worth knowing before you argue over a few dollars. Under the de minimis safe harbor in Internal Revenue Code sections 6721(c)(3) and 6722(c)(3), a client is not required to correct a dollar amount that is off by $100 or less ($25 or less for tax withheld) — unless you elect to receive a corrected statement, in which case the client must file a corrected return and furnish you a corrected copy. The safe harbor covers dollar amounts only; a wrong name or TIN never qualifies. Even when no correction is required, you still report the correct amount, not the form's amount.",
+      },
+      { type: "h2", text: "Ask for the correction in writing, with your number" },
+      {
+        type: "p",
+        text: "Email the client's accounting or accounts-payable contact — email leaves a paper trail — and be specific: the form type and tax year, the amount printed on the form, the amount you actually received in 2026, and the invoices and deposit dates behind your figure. Ask for a corrected 1099-NEC showing the right amount, furnished to you and filed with the IRS. Your copy of the original was due by February 1, 2027 (January 31 is a Sunday), so February is when to check and ask, while the client's records are still open — not in April. If the client says no form was required at all, that can be true below the $2,000 threshold for 2026 payments, covered in [client didn't send a 1099-NEC](/blog/client-didnt-send-1099-nec); a form issued voluntarily can still be corrected the same way. Save every reply.",
+      },
+      {
+        type: "table",
+        caption: "Hypothetical: form overstates one client by $4,000 — cost of filing the form's number",
+        head: ["Item", "Amount"],
+        rows: [
+          ["1099-NEC amount printed by the client", "$18,400"],
+          ["Actually received from that client in 2026 (your records)", "$14,400"],
+          ["Overstatement", "$4,000"],
+          ["Extra self-employment tax if you report the form's number: 15.3% of 92.35% of $4,000", "$565.18"],
+          ["Extra income tax on top of that", "Depends on your bracket; the $4,000 also inflates taxable profit"],
+        ],
+      },
+      {
+        type: "p",
+        text: "The example assumes the extra $4,000 flows straight to net profit because your expenses do not change. Nobody at the IRS will flag that overpayment for you — matching systems look for income you left out, not income you invented. Run your real profit figure through the [1099 tax calculator](/tools/1099-tax-calculator) to see the combined effect before you decide a difference is too small to chase.",
+      },
+      { type: "h2", text: "If the client won't fix it, file the true amount anyway" },
+      {
+        type: "p",
+        text: "Do not wait past the filing deadline for a corrected form, and do not report income you never received just to match the form. Report your actual gross receipts on Schedule C, line 1, from your own records, and keep the proof: invoices, contracts, deposit records, your correction request and the client's replies. There is no substitute form for a wrong 1099-NEC — Form 4852 substitutes only for Form W-2 or Form 1099-R, and IRS Topic No. 154, the end-of-February call-the-IRS procedure many guides quote, covers those two forms, not nonemployee compensation. You cannot issue your own corrected 1099-NEC; only the payer can.",
+      },
+      {
+        type: "p",
+        text: "Because the IRS holds the client's copy, a mismatch can produce a CP2000 notice proposing extra tax. Per IRS Topic No. 652, a CP2000 is not a bill; it is a proposal. Respond by the date on the notice — generally within 30 days — marking that you disagree and sending a signed statement with copies (never originals) of the records showing what you received and reported. That response is far easier if you built the paper trail in February. Keeping income records client by client, as in [how to track business expenses](/blog/track-business-expenses-freelancer), is what makes it possible.",
+      },
+      { type: "h2", text: "If you already filed, or a corrected form arrives late" },
+      {
+        type: "p",
+        text: "If a corrected 1099-NEC arrives after you filed and matches the amount you already reported, nothing changes and no amendment is needed. If the correct amount differs from what you filed — in either direction — amend with Form 1040-X; do not file a second original return, and never add the corrected amount on top of income already reported. The same logic applies in reverse: if the form understated your pay and you filed the form's lower number, your records, not the form, set the amount you owe tax on, so amend and pay the difference rather than waiting for a CP2000.",
+      },
+      {
+        type: "callout",
+        text: "Estimates only, not tax advice: correction types, the $100/$25 de minimis safe harbor and the February 1, 2027 furnishing date are the federal rules from the IRS sources below. State information-reporting rules can differ. Confirm your situation against the current IRS instructions or with a qualified tax professional.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I correct a wrong 1099-NEC myself?",
+        a: "No. Only the client who issued the form can file a corrected 1099-NEC with the IRS and furnish you a corrected copy. Your job is to ask in writing with your documented figure, and to report what you actually received on Schedule C whether or not the correction arrives.",
+      },
+      {
+        q: "What if my 1099-NEC amount is wrong and the client won't fix it?",
+        a: "File on time reporting your actual gross receipts on Schedule C, line 1, and keep invoices, deposit records and your correction request. There is no substitute form for a 1099-NEC — Form 4852 covers only Form W-2 and Form 1099-R. If a CP2000 notice follows, respond by its deadline with your records; it is a proposal, not a bill.",
+      },
+      {
+        q: "Does a small error on a 1099-NEC have to be corrected?",
+        a: "Not always. Under the de minimis safe harbor (IRC sections 6721(c)(3) and 6722(c)(3)), a client need not correct a dollar amount off by $100 or less, or withholding off by $25 or less, unless you elect to receive a corrected statement. You still report the correct amount either way.",
+      },
+      {
+        q: "My name or SSN/TIN is wrong on the 1099-NEC. Is that different?",
+        a: "Yes. A wrong or missing name or TIN is an IRS Error Type 2: the client files a corrected form zeroing out the original, then a new original with the right information. The $100 de minimis safe harbor does not apply to name or TIN errors.",
+      },
+      {
+        q: "I already filed. A corrected 1099-NEC just arrived — now what?",
+        a: "If it matches what you reported, do nothing. If the correct amount differs from what you filed, amend with Form 1040-X. Do not file a second return or add the corrected amount on top of income you already reported.",
+      },
+    ],
+    related: [
+      "client-didnt-send-1099-nec",
+      "1099-nec-vs-1099-k-2026",
+      "track-business-expenses-freelancer",
+    ],
+    tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
+    sources: [
+      {
+        label: "IRS Instructions for Forms 1099-MISC and 1099-NEC (Rev. December 2026)",
+        href: "https://www.irs.gov/pub/irs-pdf/i1099mec.pdf",
+      },
+      {
+        label: "IRS Topic No. 652, Notice of underreported income — CP2000",
+        href: "https://www.irs.gov/taxtopics/tc652",
+      },
+      {
+        label: "IRS Topic No. 154, Form W-2 and Form 1099-R (what to do if incorrect or not received)",
+        href: "https://www.irs.gov/taxtopics/tc154",
+      },
+      {
+        label: "IRS Instructions for Schedule C (Form 1040)",
+        href: "https://www.irs.gov/instructions/i1040sc",
       },
     ],
   },
