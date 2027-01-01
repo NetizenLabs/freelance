@@ -103,6 +103,7 @@ export const REFRESH_B: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "1099-income-under-400-self-employment-tax",
       "solo-401k-contribution-deadline-2026-freelancer",
       "92-35-rule-explained",
       "safe-harbor-rules-high-income-freelancers-2026",
@@ -219,6 +220,7 @@ export const REFRESH_B: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "1099-income-under-400-self-employment-tax",
       "self-employment-tax-explained-2026",
       "how-much-to-save-for-taxes-5000-project",
       "safe-harbor-rules-high-income-freelancers-2026",

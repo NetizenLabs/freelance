@@ -489,6 +489,20 @@ export const POSTS: BlogPost[] = [
       { type: "p", text: "A client need not correct a dollar amount off by $100 or less under the de minimis safe harbor, unless you elect a corrected statement — but you still report the correct amount. There is no substitute form for a wrong 1099-NEC; Form 4852 covers only Form W-2 and Form 1099-R. If a CP2000 notice follows a mismatch, it is a proposal, not a bill: respond by its deadline with your records." },
       { type: "cta", text: "Estimate Your 2026 Tax" }
     ]
+  },
+  {
+    slug: "1099-income-under-400-self-employment-tax",
+    title: "1099 Income Under $400: Do You Owe Self-Employment Tax in 2026?",
+    description: "Under $400 of net self-employment earnings, you owe no SE tax in 2026 — but $400 is not gross pay. The $433 profit line, filing rules and worked table inside.",
+    category: "1099 and self-employment tax",
+    publishedAt: "2027-01-01",
+    readTime: 6,
+    content: [
+      { type: "p", text: "If your net earnings from self-employment for 2026 are under $400, you do not owe self-employment tax on that income, and that income alone does not force you to file a federal return. Net earnings are your Schedule C profit multiplied by 92.35%, so a profit of $433 produces $399.88 of net earnings and owes $0, while a profit of $434 produces $400.80 and owes $61.32." },
+      { type: "h2", text: "When you must file anyway" },
+      { type: "p", text: "Under $400 removes the self-employment filing trigger, not any other filing requirement. If you file for another reason — a W-2 job, a refund, a credit, or total gross income reaching your filing threshold — the small profit still goes on Schedule C, with no Schedule SE tax on it. The $2,000 Form 1099-NEC threshold for 2026 payments is the client's form test, not a taxability test." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 
