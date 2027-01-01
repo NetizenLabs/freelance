@@ -111,6 +111,10 @@
     {
       "source": "/blog/1099-nec-wrong-amount-what-to-do",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/1099-income-under-400-self-employment-tax",
+      "destination": "/index.html"
     }
   ],
   "headers": [

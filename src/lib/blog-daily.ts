@@ -675,4 +675,128 @@ export const DAILY: Record<string, RefreshPost> = {
     ],
   },
 
+  "1099-income-under-400-self-employment-tax": {
+    title: "1099 Income Under $400: Do You Owe Self-Employment Tax in 2026?",
+    description:
+      "Under $400 of net self-employment earnings, you owe no SE tax in 2026 — but $400 is not gross pay. The $433 profit line, filing rules and worked table inside.",
+    updatedAt: "2027-01-01",
+    readTime: 6,
+    category: "1099 and self-employment tax",
+    lead: "If your net earnings from self-employment for 2026 are under $400, you do not owe self-employment tax on that income, and that income alone does not force you to file a federal return. The catch is what $400 measures: not what a client paid you, and not exactly your profit either. Net earnings are your Schedule C profit multiplied by 92.35%, so a profit of $433 produces $399.88 of net earnings and owes $0 of self-employment tax, while a profit of $434 produces $400.80 and owes $61.32. And if you file a return for any other reason — a W-2 job, a refund, a credit — the small profit still goes on Schedule C, even though no Schedule SE tax applies.",
+    blocks: [
+      { type: "h2", text: "The $400 rule is about net earnings, not 1099 pay" },
+      {
+        type: "p",
+        text: "The IRS rule has two matching halves. You must file an income tax return if your net earnings from self-employment were $400 or more, and you must pay self-employment tax at that same level. Schedule SE is where the test happens: line 4a multiplies your net profit by 92.35%, line 4c carries the result, and the 2026 Schedule SE instructions say you must file Schedule SE if line 4c is $400 or more (the one separate trigger is church employee income of $108.28 or more). Below $400 on line 4c, there is no self-employment tax to compute. Our [92.35% rule guide](/blog/92-35-rule-explained) explains why that percentage exists, and the [self-employment tax guide](/blog/self-employment-tax-explained-2026) covers the 15.3% rate that applies once you cross the line.",
+      },
+      {
+        type: "table",
+        caption: "2026 profit vs net earnings vs self-employment tax (hypothetical, single business, no other SE income)",
+        head: ["Net profit (Schedule C)", "Net earnings (profit x 92.35%)", "Self-employment tax"],
+        rows: [
+          ["$200", "$184.70", "$0 — under $400"],
+          ["$350", "$323.23", "$0 — under $400"],
+          ["$400", "$369.40", "$0 — under $400"],
+          ["$433", "$399.88", "$0 — under $400"],
+          ["$434", "$400.80", "$61.32"],
+          ["$500", "$461.75", "$70.65"],
+          ["$1,000", "$923.50", "$141.30"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Two things in that table surprise people. First, $400 of profit is still under the line, because 92.35% of $400 is only $369.40. The real profit line is about $433. Second, crossing the line is a cliff, not a phase-in: at $434 of profit you owe 15.3% on the full $400.80 of net earnings, not just on the amount above $400. The 15.3% is 12.4% for Social Security (on net earnings up to the 2026 wage base of $184,500) plus 2.9% for Medicare, which has no cap. Use the [1099 tax calculator](/tools/1099-tax-calculator) to run your own profit figure through the same math.",
+      },
+      { type: "h2", text: "Gross pay is the wrong number: two examples" },
+      {
+        type: "p",
+        text: "Because expenses come off first, a large payment can owe nothing and a small one can owe tax. Hypothetical example one: a client pays you $1,900 in 2026 — under the $2,000 Form 1099-NEC threshold, so no form is required — and you spend $1,600 on deductible business expenses. Your profit is $300, net earnings are $277.05, and self-employment tax is $0. Hypothetical example two: a client pays you $450 and you have no expenses. Profit is $450, net earnings are $415.58, and self-employment tax is $63.58 — even though $450 is far below any 1099 form threshold. That is why tracking expenses matters even for tiny side income; see [how to track business expenses](/blog/track-business-expenses-freelancer).",
+      },
+      { type: "h2", text: "When you must file anyway, even under $400" },
+      {
+        type: "p",
+        text: "Under $400 of net earnings removes the self-employment filing trigger. It does not remove any other filing requirement. The IRS puts it plainly: if net earnings were less than $400, you still have to file if you meet any other filing requirement in the Form 1040 instructions. For most people that second test is total gross income against the filing threshold for their status, which generally tracks the standard deduction. For 2026 the standard deduction is $16,100 single, $32,200 married filing jointly, and $24,150 head of household — with different amounts for age 65 or older, blindness, dependents, and married filing separately, so check the chart in the current Form 1040 instructions for your exact case.",
+      },
+      {
+        type: "ul",
+        items: [
+          "You have a W-2 job or other income that already requires a return — the side profit is reported on Schedule C alongside it.",
+          "Your total gross income reaches the filing threshold for your filing status, even if the freelance piece is small.",
+          "You want a refund of withheld tax, or you are claiming a credit that is only available on a filed return.",
+          "You have other self-employment income: the $400 test applies to your combined net earnings from all self-employment, not business by business or client by client.",
+          "Your state has its own filing threshold, which can be lower than the federal one — state rules are separate and are not covered here.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Hypothetical example: you earn $40,000 from a W-2 job in 2026 and clear $350 of freelance profit on the side. You file because of the job. The $350 goes on Schedule C and is part of your income for income-tax purposes, but net earnings of $323.23 are under $400, so no Schedule SE tax applies to it. Under $400 means no self-employment tax — it never means the income disappears from a return you are filing anyway.",
+      },
+      { type: "h2", text: "$400, $2,000 and $20,000 are three different numbers" },
+      {
+        type: "p",
+        text: "Most confusion about small 1099 income comes from mixing up thresholds that do different jobs. The $400 figure is yours: it decides self-employment tax and the self-employment filing trigger. The $2,000 figure belongs to the payer: for payments made in 2026, a business must send Form 1099-NEC only when it paid you $2,000 or more for services. The Form 1099-K figures belong to payment platforms: the federal test is over $20,000 and over 200 transactions. None of the form thresholds decide whether income is taxable. If no form arrived, [what to do when a client didn't send a 1099-NEC](/blog/client-didnt-send-1099-nec) walks through reporting from your own records, and [1099-NEC vs 1099-K](/blog/1099-nec-vs-1099-k-2026) separates the two forms.",
+      },
+      {
+        type: "table",
+        caption: "Three thresholds, three jobs (2026)",
+        head: ["Number", "Whose test it is", "What it decides"],
+        rows: [
+          ["$400 of net earnings", "Yours", "Self-employment tax and the SE filing trigger"],
+          ["$2,000 paid for services", "The client's", "Whether Form 1099-NEC must be sent for 2026 payments"],
+          ["Over $20,000 and over 200 transactions", "The platform's", "Whether Form 1099-K must be sent under the federal test"],
+        ],
+      },
+      { type: "h2", text: "How to report small self-employment income when you file" },
+      {
+        type: "p",
+        text: "Report the business on Schedule C: gross receipts on line 1 from your invoices and bank records (not just from any 1099 forms), deductible expenses in the expense section, and net profit at the bottom. If that profit times 92.35% is under $400 and you have no church employee income, you do not file Schedule SE for it. Keep the records either way — if the IRS ever asks, your invoices and expense receipts are the proof that the profit really was that small. One narrow exception worth knowing exists: the Schedule SE instructions describe optional methods that can let some low-income years count toward Social Security credits even when tax would otherwise be $0. That is an election with its own limits, so read the current instructions before using it.",
+      },
+      {
+        type: "callout",
+        text: "Estimates and general information only, not tax advice. Figures checked against IRS sources on January 1, 2027 for tax year 2026. Confirm your filing requirement in the current Form 1040 instructions, especially if you are a dependent, married filing separately, or have church employee income.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do I have to file taxes if I made less than $400 self-employed in 2026?",
+        a: "Not because of self-employment tax, if your net earnings (profit x 92.35%) are under $400 and you meet no other filing requirement. If you file for another reason — a W-2 job, a refund, a credit — you must include the profit on Schedule C, with no Schedule SE tax on it.",
+      },
+      {
+        q: "Is the $400 limit on gross income or profit?",
+        a: "Neither exactly. It is on net earnings: Schedule C profit multiplied by 92.35% on Schedule SE line 4c. A profit of $433 gives $399.88 of net earnings and owes $0; a profit of $434 gives $400.80 and owes $61.32 of self-employment tax.",
+      },
+      {
+        q: "I have two small gigs. Is the $400 test per gig?",
+        a: "No. The test applies to your combined net earnings from all self-employment for the year. Two gigs with $250 of profit each combine to $500 of profit, or $461.75 of net earnings, which is over $400 and owes self-employment tax.",
+      },
+      {
+        q: "I made under $400 and got no 1099. Can I leave it off my return?",
+        a: "No. Form thresholds ($2,000 for 1099-NEC in 2026) decide whether a form is sent, not whether income counts. If you file a return for any reason, report the profit on Schedule C from your own records.",
+      },
+      {
+        q: "What if my expenses were more than my income?",
+        a: "A loss means net earnings are not $400 or more, so no self-employment tax is owed on that business. If you file a return, the Schedule C loss is still reported. The Schedule SE optional methods are the only route that can turn some low or loss years into Social Security credits, and they have strict limits in the instructions.",
+      },
+    ],
+    related: [
+      "self-employment-tax-explained-2026",
+      "92-35-rule-explained",
+      "client-didnt-send-1099-nec",
+    ],
+    tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
+    sources: [
+      {
+        label: "IRS Instructions for Schedule SE (Form 1040) 2026 — who must file, line 4c $400 test",
+        href: "https://www.irs.gov/pub/irs-pdf/i1040sse.pdf",
+      },
+      {
+        label: "IRS Self-Employed Individuals Tax Center — file if net earnings were $400 or more",
+        href: "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center",
+      },
+      {
+        label: "IRS Instructions for Schedule C (Form 1040)",
+        href: "https://www.irs.gov/instructions/i1040sc",
+      },
+    ],
+  },
 };
