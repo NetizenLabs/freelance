@@ -503,6 +503,20 @@ export const POSTS: BlogPost[] = [
       { type: "p", text: "Under $400 removes the self-employment filing trigger, not any other filing requirement. If you file for another reason — a W-2 job, a refund, a credit, or total gross income reaching your filing threshold — the small profit still goes on Schedule C, with no Schedule SE tax on it. The $2,000 Form 1099-NEC threshold for 2026 payments is the client's form test, not a taxability test." },
       { type: "cta", text: "Estimate Your 2026 Tax" }
     ]
+  },
+  {
+    slug: "when-should-you-receive-your-1099",
+    title: "When Should You Receive Your 1099? The February 1, 2027 Deadline",
+    description: "For 2026 pay, most 1099 forms must be furnished to you by Monday, February 1, 2027 \u2014 not January 31. Dates by form, mail vs portal, and what to do if yours is late.",
+    category: "1099 and self-employment tax",
+    publishedAt: "2027-01-02",
+    readTime: 6,
+    content: [
+      { type: "p", text: "For money you earned in 2026, you should receive most Form 1099 copies by Monday, February 1, 2027 \u2014 Form 1099-NEC from clients, Form 1099-K from payment platforms, and most Forms 1099-MISC. January 31, 2027 is a Sunday, so the usual January 31 deadline moves to the next business day. A Form 1099-MISC reporting box 8 or box 10 is the exception, due February 16, 2027." },
+      { type: "h2", text: "If February 1 passes and nothing arrives" },
+      { type: "p", text: "February 1 is the deadline to furnish the form, so a copy mailed that day can arrive days later and an electronic copy may sit in a portal. Check both, confirm a form was required at all ($2,000 for 1099-NEC in 2026; over $20,000 and over 200 transactions for 1099-K), contact the payer in mid-February, and file by April 15, 2027 from your own records either way \u2014 there is no substitute form for a missing 1099-NEC." },
+      { type: "cta", text: "Estimate Your 2026 Tax" }
+    ]
   }
 ];
 

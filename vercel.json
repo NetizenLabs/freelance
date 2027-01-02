@@ -115,6 +115,10 @@
     {
       "source": "/blog/1099-income-under-400-self-employment-tax",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/when-should-you-receive-your-1099",
+      "destination": "/index.html"
     }
   ],
   "headers": [

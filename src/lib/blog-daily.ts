@@ -533,6 +533,7 @@ export const DAILY: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "when-should-you-receive-your-1099",
       "1099-nec-vs-1099-k-2026",
       "1099-nec-wrong-amount-what-to-do",
       "self-employment-tax-explained-2026",
@@ -796,6 +797,126 @@ export const DAILY: Record<string, RefreshPost> = {
       {
         label: "IRS Instructions for Schedule C (Form 1040)",
         href: "https://www.irs.gov/instructions/i1040sc",
+      },
+    ],
+  },
+
+  "when-should-you-receive-your-1099": {
+    title: "When Should You Receive Your 1099? The February 1, 2027 Deadline",
+    description:
+      "For 2026 pay, most 1099 forms must be furnished to you by Monday, February 1, 2027 \u2014 not January 31. Dates by form, mail vs portal, and what to do if yours is late.",
+    updatedAt: "2027-01-02",
+    readTime: 6,
+    category: "1099 and self-employment tax",
+    lead: "For money you earned in 2026, you should receive most Form 1099 copies by Monday, February 1, 2027. That covers Form 1099-NEC from clients, Form 1099-K from payment platforms, and most Forms 1099-MISC. The usual deadline is January 31, but January 31, 2027 is a Sunday, so the IRS next-business-day rule moves it to February 1. One exception matters for a few people: a Form 1099-MISC reporting box 8 or box 10 is not due to you until Tuesday, February 16, 2027. February 1 is the deadline for the payer to furnish the form \u2014 a copy mailed that day can still reach your mailbox days later, so not having it in hand on February 1 does not by itself mean anything is wrong.",
+    blocks: [
+      { type: "h2", text: "The 2027 dates, form by form" },
+      {
+        type: "table",
+        caption: "When 2026 tax forms must be furnished to you (recipient copies)",
+        head: ["Form", "Who sends it to you", "Due to you"],
+        rows: [
+          ["1099-NEC", "Each business client that paid you $2,000 or more for services in 2026", "Monday, February 1, 2027"],
+          ["1099-K", "Payment app, marketplace or card processor, if the reporting test is met", "Monday, February 1, 2027"],
+          ["1099-MISC, most boxes", "Payer of rent, royalties, prizes or other income", "Monday, February 1, 2027"],
+          ["1099-MISC, box 8 or box 10", "Payer reporting substitute payments (box 8) or attorney gross proceeds (box 10)", "Tuesday, February 16, 2027"],
+          ["W-2 (for comparison)", "Your employer, if you also had a job", "Monday, February 1, 2027"],
+        ],
+      },
+      {
+        type: "p",
+        text: "The IRS instructions for Forms 1099-MISC and 1099-NEC (Rev. December 2026, for 2026 information filed in early 2027) say payee statements are due by January 31, and that if a due date falls on a Saturday, Sunday or legal holiday, the due date is the next business day. January 31, 2027 is a Sunday, hence Monday, February 1. The February 15 date for 1099-MISC box 8 or box 10 moves the same way: February 15, 2027 is a federal holiday, so those statements are due Tuesday, February 16. Form 1099-K recipient statements are likewise due January 31, so February 1 this year. Which form you should expect at all is a separate question \u2014 [1099-NEC vs 1099-K](/blog/1099-nec-vs-1099-k-2026) separates client pay from platform pay.",
+      },
+      { type: "h2", text: "Furnished by February 1 is not the same as in your hand" },
+      {
+        type: "ul",
+        items: [
+          "Mail: a payer that mails your copy on February 1 has met the deadline even though delivery takes several more days. Give mailed forms about a week before treating one as missing.",
+          "Portal or email: with your consent, statements can be furnished electronically. Check the client or platform portal (and spam folder) \u2014 many freelancers wait on a letter for a form that was posted online in January.",
+          "Old address: a form sent to the address on your Form W-9 goes where that address points. If you moved in 2026 and never updated the payer, ask for a reissue to the new address.",
+          "One form per payer: there is no single combined 1099. Every client that owes you a 1099-NEC sends its own, so count forms against your client list, not against your total income.",
+        ],
+      },
+      { type: "h2", text: "Three payers, three different answers (hypothetical)" },
+      {
+        type: "table",
+        caption: "Hypothetical 2026 payers and whether a form is due to you by February 1, 2027",
+        head: ["Payer", "2026 pay", "Form due to you?"],
+        rows: [
+          ["Client A (business, paid by bank transfer)", "$1,900 for services", "No \u2014 under the $2,000 Form 1099-NEC threshold for 2026 payments"],
+          ["Client B (business, paid by check)", "$2,500 for services", "Yes \u2014 Form 1099-NEC by February 1, 2027"],
+          ["Payment platform", "$25,000 across 250 transactions", "Yes \u2014 Form 1099-K by February 1, 2027 (over $20,000 and over 200 transactions)"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Two exceptions can produce a form below those lines: if federal income tax was withheld under the backup withholding rules, a form is required regardless of amount, and payment-card reporting has no dollar threshold for the processor. The reverse also happens \u2014 a client that paid you well over $2,000 through a payment app or card generally does not also send a 1099-NEC for the same money, because that payment is reported on Form 1099-K instead. If no form is coming at all, [what to do when a client didn't send a 1099-NEC](/blog/client-didnt-send-1099-nec) covers reporting from your own records.",
+      },
+      { type: "h2", text: "If February 1 passes and nothing arrives" },
+      {
+        type: "table",
+        caption: "What to do, in order, for a missing 2026 form",
+        head: ["When", "Step"],
+        rows: [
+          ["February 2\u20138, 2027", "Check portals and spam; allow mail sent February 1 to arrive. Confirm a form was actually required (thresholds above)."],
+          ["Mid-February 2027", "Contact the payer directly and ask for the copy or a reissue, confirming the mailing address and your taxpayer identification number on file."],
+          ["End of February 2027", "For a missing W-2 or Form 1099-R, IRS Topic no. 154 says you may call the IRS at 800-829-1040 after contacting the employer or payer. There is no substitute form for a missing 1099-NEC \u2014 Form 4852 covers only Form W-2 and Form 1099-R."],
+          ["By April 15, 2027", "File on time from your own records (invoices, bank deposits, platform reports) whether or not the form arrived. A late form that later disagrees with your return is handled by amending if needed."],
+        ],
+      },
+      {
+        type: "p",
+        text: "Waiting for forms also does not move your other January deadline: fourth-quarter 2026 estimated tax is due January 15, 2027, weeks before any 1099 is due to you, so that payment has to come from your own books. See the [January 15, 2027 quarterly payment guide](/blog/january-15-2027-quarterly-tax-payment), and use the [1099 tax calculator](/tools/1099-tax-calculator) to estimate the bill from your records. If a form does arrive with the wrong amount, [1099-NEC wrong amount: what to do](/blog/1099-nec-wrong-amount-what-to-do) is the correction path \u2014 only the payer can fix the IRS copy.",
+      },
+      {
+        type: "callout",
+        text: "Estimates and general information only, not tax advice. Dates checked against IRS sources on January 2, 2027 for tax year 2026 forms furnished in early 2027. State form deadlines can differ and are not covered here.",
+      },
+    ],
+    faqs: [
+      {
+        q: "When should I receive my 1099 for 2026 work?",
+        a: "By Monday, February 1, 2027 for Form 1099-NEC, Form 1099-K and most Forms 1099-MISC. January 31, 2027 is a Sunday, so the usual January 31 furnishing deadline moves to the next business day. A Form 1099-MISC reporting box 8 or box 10 is due February 16, 2027.",
+      },
+      {
+        q: "Is the 1099 deadline January 31 or February 1 in 2027?",
+        a: "February 1, 2027. The IRS rule is January 31, moved to the next business day when it falls on a weekend or legal holiday \u2014 and January 31, 2027 is a Sunday. The same shift applies to the W-2 you get from an employer.",
+      },
+      {
+        q: "My 1099 has not arrived by February 2. Is it late?",
+        a: "Not necessarily. February 1 is the deadline to furnish the form, so a copy mailed that day may arrive several days later, and an electronic copy may be sitting in a portal. Check both, give mail about a week, then contact the payer in mid-February if it is still missing.",
+      },
+      {
+        q: "Can I file my taxes before my 1099 arrives?",
+        a: "Yes \u2014 you report income from your own records, and the return is due April 15, 2027 whether or not every form arrived. Filing early from complete books is fine; if a form later shows a different amount than you reported, you may need to amend. There is no substitute form for a missing 1099-NEC.",
+      },
+      {
+        q: "Why did I get a 1099-K instead of a 1099-NEC, or no form at all?",
+        a: "Payments through cards, payment apps and marketplaces are reported by the platform on Form 1099-K (federal test: over $20,000 and over 200 transactions for third-party networks), not by each client on Form 1099-NEC. And a business client that paid you under $2,000 for services in 2026 generally owes no 1099-NEC. No form never means no tax \u2014 report the income either way.",
+      },
+    ],
+    related: [
+      "client-didnt-send-1099-nec",
+      "1099-nec-vs-1099-k-2026",
+      "1099-nec-wrong-amount-what-to-do",
+    ],
+    tool: { href: "/tools/1099-tax-calculator", label: "1099 Tax Calculator" },
+    sources: [
+      {
+        label: "IRS Instructions for Forms 1099-MISC and 1099-NEC (Rev. December 2026) \u2014 January 31 furnishing, next-business-day rule",
+        href: "https://www.irs.gov/pub/irs-pdf/i1099mec.pdf",
+      },
+      {
+        label: "IRS guide to information returns \u2014 due dates to IRS and recipient by form",
+        href: "https://www.irs.gov/businesses/small-businesses-self-employed/a-guide-to-information-returns",
+      },
+      {
+        label: "IRS Topic no. 154 \u2014 Form W-2 and Form 1099-R not received by February 1, 2027",
+        href: "https://www.irs.gov/taxtopics/tc154",
+      },
+      {
+        label: "IRS Form 1099-K reporting requirements \u2014 due to merchants by January 31, $20,000/200 threshold",
+        href: "https://www.irs.gov/businesses/new-1099-k-reporting-requirements-for-payment-settlement-entities",
       },
     ],
   },

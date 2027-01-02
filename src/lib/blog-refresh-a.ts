@@ -98,6 +98,7 @@ export const REFRESH_A: Record<string, RefreshPost> = {
       },
     ],
     related: [
+      "when-should-you-receive-your-1099",
       "client-didnt-send-1099-nec",
       "1099-nec-wrong-amount-what-to-do",
       "track-business-expenses-freelancer",
